@@ -37,9 +37,34 @@
       // Public client. The sandbox does not require a registered secret.
       clientId: "my_web_app",
       // launch/patient asks the sandbox to pick the patient during sign-in.
-      // Scope restores all read-only IPS resources from commit 64aa17a:
-      // Patient, AllergyIntolerance, Condition, MedicationRequest, Immunization, and Observation.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
+      // Preserves all baseline IPS read scopes (Patient, AllergyIntolerance, Condition,
+      // MedicationRequest, Immunization, Observation) and adds the caregiver encounter-view
+      // core clinical and supporting read scopes (SMART v1 .read syntax; SMART v2 equivalents
+      // use .rs, e.g. patient/Encounter.rs).
+      scope: [
+        "launch/patient openid fhirUser",
+        "patient/Patient.read",
+        "patient/Encounter.read",
+        "patient/Appointment.read",
+        "patient/MedicationRequest.read",
+        "patient/MedicationDispense.read",
+        "patient/MedicationStatement.read",
+        "patient/Medication.read",
+        "patient/Observation.read",
+        "patient/DiagnosticReport.read",
+        "patient/Condition.read",
+        "patient/AllergyIntolerance.read",
+        "patient/DocumentReference.read",
+        "patient/Immunization.read",
+        "patient/RelatedPerson.read",
+        "patient/Consent.read",
+        "patient/Practitioner.read",
+        "patient/PractitionerRole.read",
+        "patient/Organization.read",
+        "patient/Location.read",
+        "patient/Provenance.read",
+        "patient/AuditEvent.read"
+      ].join(" "),
       // Must be this app's index.html. fhir-client turns the relative URL
       // into the full GitHub Pages URL before sending it.
       redirectUri: "index.html",
