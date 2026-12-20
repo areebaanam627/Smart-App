@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Patient record | SMART Patient App</title>
+  <title>Patient record &amp; summary | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -17,6 +18,9 @@
       --text-muted: #4a5968;
       --accent: #0f5c73;
       --accent-hover: #0a4456;
+      --success-bg: #eef7f1;
+      --success-border: #2c7a4b;
+      --success-text: #1b4d2e;
       --error-bg: #fdf2f2;
       --error-border: #a63a3a;
       --error-text: #7a1c1c;
@@ -43,7 +47,7 @@
     }
 
     .page {
-      max-width: 44rem;
+      max-width: 46rem;
       margin: 0 auto;
       padding: 1.75rem 1rem 3rem;
     }
@@ -71,6 +75,13 @@
       margin: 0 0 0.75rem;
       font-size: 1.2rem;
       line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1rem;
+      line-height: 1.35;
+      color: var(--text);
     }
 
     p {
@@ -107,7 +118,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
-      margin-top: 1.25rem;
+      margin-top: 1.15rem;
     }
 
     .button {
@@ -124,12 +135,17 @@
       cursor: pointer;
     }
 
+    .button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .button-primary {
       background-color: var(--accent);
       color: #ffffff;
     }
 
-    .button-primary:hover {
+    .button-primary:hover:not(:disabled) {
       background-color: var(--accent-hover);
     }
 
@@ -139,14 +155,15 @@
       border-color: var(--border-strong);
     }
 
-    .button-secondary:hover {
+    .button-secondary:hover:not(:disabled) {
       background-color: var(--surface-subtle);
       color: var(--accent-hover);
       border-color: var(--accent);
     }
 
     a:focus-visible,
-    button:focus-visible {
+    button:focus-visible,
+    textarea:focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
@@ -160,7 +177,7 @@
       border: 1px solid var(--border);
       background-color: var(--surface-subtle);
       color: var(--text);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
 
     .notice:last-child {
@@ -175,6 +192,12 @@
       background-color: var(--surface-subtle);
       border-color: var(--border-strong);
       color: var(--text);
+    }
+
+    .notice-success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
     }
 
     .notice-error {
@@ -287,6 +310,75 @@
       white-space: nowrap;
     }
 
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem 1.25rem;
+    }
+
+    .summary-group {
+      padding-top: 0.25rem;
+    }
+
+    .summary-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.95rem;
+    }
+
+    .summary-list li {
+      margin-bottom: 0.25rem;
+      overflow-wrap: anywhere;
+    }
+
+    .summary-list li.empty-item {
+      list-style: none;
+      margin-left: -1.2rem;
+      color: var(--text-muted);
+    }
+
+    .share-output {
+      margin-top: 1rem;
+    }
+
+    .share-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 5.5rem;
+      padding: 0.65rem 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: var(--text);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+    }
+
+    .qr-wrap {
+      margin-top: 1rem;
+      padding: 0.85rem;
+      display: inline-block;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .qr-wrap canvas,
+    .qr-wrap img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
     .record-footer {
       display: flex;
       justify-content: flex-start;
@@ -313,7 +405,7 @@
       border: 0;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .page {
         padding: 1.25rem 0.85rem 2.5rem;
       }
@@ -322,9 +414,10 @@
         padding: 1rem;
       }
 
-      .identity-grid {
+      .identity-grid,
+      .summary-grid {
         grid-template-columns: 1fr;
-        gap: 0.8rem;
+        gap: 0.9rem;
       }
 
       .results-table thead {
@@ -395,7 +488,7 @@
   <div class="page">
     <header class="page-header">
       <h1>Patient record</h1>
-      <p class="page-subtitle">Your record from the SMART Health IT R4 sandbox</p>
+      <p class="page-subtitle">International Patient Summary and SMART Health Link from the SMART Health IT R4 sandbox</p>
     </header>
 
     <main>
@@ -408,7 +501,7 @@
 
       <section id="signed-out" class="card" aria-labelledby="signed-out-heading">
         <h2 id="signed-out-heading">Sign in to view your record</h2>
-        <p>Sign in as a patient in the SMART sandbox to view your identity and your recent height, blood pressure, HDL, and LDL results.</p>
+        <p>Sign in as a patient in the SMART sandbox. This app displays your identity, recent results, and International Patient Summary, and can create a scannable SMART Health Link.</p>
         <nav class="action-group" aria-label="App links">
           <a class="button button-primary" href="./launch.html">Sign in</a>
           <a class="button button-secondary" href="./health.html">Health check</a>
@@ -441,7 +534,7 @@
         <section class="card" aria-labelledby="results-heading">
           <div class="section-header">
             <h2 id="results-heading">Recent results</h2>
-            <p class="section-note">Most recent recorded result for each measure.</p>
+            <p class="section-note">Most recent recorded result for each key measure.</p>
           </div>
 
           <div id="results-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
@@ -468,6 +561,58 @@
           </table>
         </section>
 
+        <section class="card" aria-labelledby="summary-heading">
+          <div class="section-header">
+            <h2 id="summary-heading">International Patient Summary</h2>
+            <p class="section-note">Summary sections assembled in the browser for the signed-in patient (problems, allergies, medications, and immunizations).</p>
+          </div>
+
+          <div id="summary-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading summary sections…</span>
+          </div>
+
+          <div id="summary-content" class="summary-grid" hidden>
+            <div class="summary-group">
+              <h3>Problems</h3>
+              <ul id="problems" class="summary-list"></ul>
+            </div>
+            <div class="summary-group">
+              <h3>Allergies</h3>
+              <ul id="allergies" class="summary-list"></ul>
+            </div>
+            <div class="summary-group">
+              <h3>Medications</h3>
+              <ul id="medications" class="summary-list"></ul>
+            </div>
+            <div class="summary-group">
+              <h3>Immunizations</h3>
+              <ul id="immunizations" class="summary-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="shl-heading">
+          <div class="section-header">
+            <h2 id="shl-heading">SMART Health Link</h2>
+            <p class="section-note">Encrypts your International Patient Summary in the browser, hosts the encrypted file on the public SHL demo server (api.vaxx.link), and generates a scannable QR code.</p>
+          </div>
+
+          <div class="action-group">
+            <button id="share" type="button" class="button button-primary" disabled>Create health link</button>
+            <button id="copy-link" type="button" class="button button-secondary" hidden>Copy link</button>
+          </div>
+
+          <p id="share-status" class="notice notice-loading" role="status" aria-live="polite" hidden></p>
+          <p id="share-error" class="notice notice-error" role="alert" hidden></p>
+
+          <div id="share-output" class="share-output" hidden>
+            <label for="share-link" class="share-label">SMART Health Link viewer URL</label>
+            <textarea id="share-link" readonly></textarea>
+            <div id="qr" class="qr-wrap" aria-label="QR code for the SMART Health Link" hidden></div>
+          </div>
+        </section>
+
         <div class="record-footer">
           <a href="./" id="sign-out" class="button button-secondary">Sign out</a>
         </div>
@@ -475,7 +620,7 @@
     </main>
 
     <footer class="page-footer">
-      <p>This app only reads Patient and Observation resources from the SMART Health IT R4 sandbox.</p>
+      <p>Reads Patient, AllergyIntolerance, Condition, MedicationRequest, Immunization, and Observation from the SMART Health IT R4 sandbox to display your record and build an International Patient Summary.</p>
     </footer>
   </div>
 
@@ -493,17 +638,18 @@
 
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
+    var summary = null;
 
     if (cameBackFromAuth) {
       setLoading(true, "Completing sign-in and loading your patient record…");
       document.getElementById("signed-out").hidden = true;
     }
 
-    // Completes the SMART on FHIR OAuth sign-in flow and loads the patient record.
+    // Completes the SMART on FHIR OAuth sign-in flow and loads the patient record and IPS.
     // Requests: exchanges the OAuth code for a token (or restores the active session).
     // Reads: OAuth redirect query parameters handled by fhir-client.js.
     // What the student should see: a loading spinner while signing in, then the patient
-    // record (or a plain-language error if sign-in failed).
+    // record, Recent results, IPS sections, and SMART Health Link button.
     FHIR.oauth2.ready()
       .then(loadPatientRecord)
       .catch(function (error) {
@@ -520,12 +666,34 @@
       location.href = "./";
     });
 
-    // Loads the signed-in patient's identity and target observations in parallel.
-    // Requests: Patient via client.patient.read() and Observation via fetchObservations().
+    document.getElementById("share").addEventListener("click", function () {
+      if (!summary) return;
+      handleCreateHealthLink(summary);
+    });
+
+    document.getElementById("copy-link").addEventListener("click", function () {
+      var box = document.getElementById("share-link");
+      var text = box.value;
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showShareStatus("Health link copied to clipboard.");
+        }).catch(function () {
+          fallbackCopy(box);
+        });
+      } else {
+        fallbackCopy(box);
+      }
+    });
+
+    // Loads the signed-in patient's identity, targeted observations, and IPS sections in parallel.
+    // Requests: Patient via client.patient.read(), targeted Observation via fetchObservations(),
+    // and Condition, AllergyIntolerance, MedicationRequest, Immunization, and general Observation
+    // for assembling the International Patient Summary document.
     // Reads: client.patient.id from the authorized SMART session.
-    // What the student should see: the patient identity card as soon as Patient returns,
-    // a loading notice inside "Recent results" until Observation returns, and then the
-    // results, an empty state, or a plain-language error (keeping identity visible).
+    // What the student should see: patient identity as soon as Patient returns, loading notices
+    // inside Recent results and IPS sections until each finishes, and the enabled
+    // "Create health link" button once the summary is ready.
     function loadPatientRecord(client) {
       setLoading(true, "Loading your patient record…");
       document.getElementById("signed-out").hidden = true;
@@ -543,13 +711,51 @@
             error: new Error("The authorized session did not include a patient ID.")
           });
 
+      var ipsRequest = patientId
+        ? Promise.all([
+            searchResource(client, "Condition", patientId),
+            searchResource(client, "AllergyIntolerance", patientId),
+            searchResource(client, "MedicationRequest", patientId),
+            searchResource(client, "Immunization", patientId),
+            searchResource(client, "Observation", patientId)
+          ])
+        : Promise.resolve([[], [], [], [], []]);
+
       return patientRequest.then(function (patient) {
         showPatient(patient);
-        return observationRequest.then(showObservationsOutcome);
+        summary = {
+          patient: patient,
+          problems: [],
+          allergies: [],
+          medications: [],
+          immunizations: [],
+          results: []
+        };
+
+        return Promise.all([
+          observationRequest.then(function (outcome) {
+            showObservationsOutcome(outcome);
+            return outcome.ok ? extractObservations(outcome.bundle) : [];
+          }),
+          ipsRequest
+        ]).then(function (loaded) {
+          var targetedObservations = loaded[0];
+          var ipsLists = loaded[1];
+          summary = {
+            patient: patient,
+            problems: ipsLists[0],
+            allergies: ipsLists[1],
+            medications: ipsLists[2],
+            immunizations: ipsLists[3],
+            results: mergeObservations(targetedObservations, ipsLists[4])
+          };
+          showSummarySections(summary);
+          document.getElementById("share").disabled = false;
+        });
       });
     }
 
-    // Searches FHIR R4 Observation resources for the signed-in patient only.
+    // Searches FHIR R4 Observation resources for the signed-in patient and requested LOINC codes.
     // Requests: GET Observation?patient=<id>&code=<encoded LOINC tokens>&_sort=-date&_count=100
     // for Height (8302-2), Blood pressure panels (85354-9 and Synthea's 55284-4),
     // systolic (8480-6), diastolic (8462-4), HDL (2085-9), and LDL (13457-7).
@@ -578,11 +784,48 @@
       return client.request(query);
     }
 
+    // Searches one IPS resource type (Condition, AllergyIntolerance, MedicationRequest,
+    // Immunization, or Observation) scoped to the signed-in patient.
+    // Requests: GET <resourceType>?patient=<id>&_count=20.
+    // Reads: bundle.entry[].resource.
+    // What the student should see: items listed under the matching IPS section, or an empty
+    // array if none exist or a section fails (without breaking the rest of the page).
+    function searchResource(client, type, patientId) {
+      var suffix = type === "Observation" ? "&_sort=-date&_count=20" : "&_count=20";
+      return client.request(type + "?patient=" + encodeURIComponent(patientId) + suffix)
+        .then(function (bundle) {
+          return ((bundle && bundle.entry) || [])
+            .map(function (entry) { return entry && entry.resource; })
+            .filter(function (resource) {
+              return resource && resource.status !== "entered-in-error";
+            });
+        })
+        .catch(function () { return []; });
+    }
+
+    // Combines targeted LOINC observations with recent general observations for the IPS Bundle.
+    // Requests: none (deduplicates resources already fetched in memory).
+    // Reads: obs.id on each Observation.
+    // What the student should see: no duplicate observations inside the exported IPS document.
+    function mergeObservations(primary, secondary) {
+      var seen = {};
+      var merged = [];
+      (primary || []).concat(secondary || []).forEach(function (obs) {
+        if (!obs) return;
+        if (obs.id) {
+          if (seen[obs.id]) return;
+          seen[obs.id] = true;
+        }
+        merged.push(obs);
+      });
+      return merged;
+    }
+
     // Displays the patient's identity card and switches the page to the record view.
     // Requests: none (uses the Patient resource already read from the server).
     // Reads: patient.name, patient.gender, and patient.birthDate.
-    // What the student should see: name, gender, birth date, and age, plus a loading
-    // notice in "Recent results" while the Observation search finishes.
+    // What the student should see: name, gender, birth date, and age, plus loading
+    // notices in Recent results and International Patient Summary.
     function showPatient(patient) {
       setLoading(false);
       document.getElementById("signed-out").hidden = true;
@@ -591,12 +834,50 @@
       document.getElementById("results-error").hidden = true;
       document.getElementById("results-empty").hidden = true;
       document.getElementById("results-table").hidden = true;
+      document.getElementById("summary-loading").hidden = false;
+      document.getElementById("summary-content").hidden = true;
+      document.getElementById("share").disabled = true;
 
       var safePatient = patient || {};
       document.getElementById("patient-name").textContent = formatName(safePatient);
       document.getElementById("patient-gender").textContent = formatGender(safePatient.gender);
       document.getElementById("patient-birth-date").textContent = formatDisplayDate(safePatient.birthDate) || "Not recorded";
       document.getElementById("patient-age").textContent = formatAge(safePatient.birthDate);
+    }
+
+    // Populates the four International Patient Summary list sections.
+    // Requests: none (renders summary data already loaded in memory).
+    // Reads: data.problems, data.allergies, data.medications, and data.immunizations.
+    // What the student should see: patient-friendly labels for each recorded item, or "None recorded".
+    function showSummarySections(data) {
+      document.getElementById("summary-loading").hidden = true;
+      document.getElementById("summary-content").hidden = false;
+
+      fillList("problems", data.problems, function (item) { return codeText(item.code); });
+      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
+      fillList("medications", data.medications, medicationName);
+      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
+    }
+
+    // Fills a <ul> section with readable items or a "None recorded" empty item.
+    // Requests: none (updates DOM nodes using textContent).
+    // Reads: items array and label callback.
+    // What the student should see: clean bulleted summary lists or "None recorded".
+    function fillList(id, items, label) {
+      var list = document.getElementById(id);
+      list.textContent = "";
+      if (!items.length) {
+        var empty = document.createElement("li");
+        empty.className = "empty-item";
+        empty.textContent = "None recorded";
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item) {
+        var li = document.createElement("li");
+        li.textContent = label(item) || "Unnamed";
+        list.appendChild(li);
+      });
     }
 
     // Updates the "Recent results" section once the Observation search settles.
@@ -636,11 +917,201 @@
       renderResultsTable(rows);
     }
 
+    // Handles clicking "Create health link" with button disabling and error feedback.
+    // Requests: calls createHealthLink() which posts the encrypted IPS to api.vaxx.link.
+    // Reads: the assembled summary object.
+    // What the student should see: progress updates, the viewer link, a QR code, or an error notice.
+    function handleCreateHealthLink(data) {
+      var shareBtn = document.getElementById("share");
+      shareBtn.disabled = true;
+      document.getElementById("share-error").hidden = true;
+
+      createHealthLink(data)
+        .catch(function (error) {
+          hideShareStatus();
+          showShareError((error && error.message) || String(error));
+        })
+        .then(function () {
+          shareBtn.disabled = false;
+        });
+    }
+
+    // SMART Health Link: encrypts the IPS Bundle as a JWE, hosts it on the public
+    // SHL demo API (api.vaxx.link), and displays the shlink viewer URL and QR code.
+    // Requests: imports jose from jsDelivr, POST https://api.vaxx.link/api/shl, and
+    // POST https://api.vaxx.link/api/shl/<id>/file with the encrypted JWE payload.
+    // Reads: the in-memory summary object (Patient, Condition, AllergyIntolerance,
+    // MedicationRequest, Immunization, Observation).
+    // What the student should see: a copyable SMART Health Link URL and a scannable QR code.
+    // Spec: https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
+    async function createHealthLink(data) {
+      showShareStatus("Encrypting the summary…");
+      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
+      var bundle = ipsBundle(data);
+      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
+      var key = base64url(keyBytes);
+      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
+        .encrypt(keyBytes);
+
+      showShareStatus("Hosting the encrypted file…");
+      var created = await fetch("https://api.vaxx.link/api/shl", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}"
+      });
+      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
+      var shl = await created.json();
+      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
+        method: "POST",
+        headers: {
+          "content-type": "application/fhir+json",
+          authorization: "Bearer " + shl.managementToken
+        },
+        body: token
+      });
+      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
+
+      var payload = {
+        url: "https://api.vaxx.link/api/shl/" + shl.id,
+        key: key,
+        label: "International Patient Summary"
+      };
+      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
+      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
+
+      var output = document.getElementById("share-output");
+      var box = document.getElementById("share-link");
+      output.hidden = false;
+      box.value = viewer;
+      document.getElementById("copy-link").hidden = false;
+      drawQr(viewer);
+      showShareStatus("Scan this QR code, or copy the SMART Health Link URL.");
+    }
+
+    // Renders a scannable QR code for the SMART Health Link viewer URL.
+    // Requests: none (uses qrcodejs already loaded in <head>).
+    // Reads: the viewer URL string passed from createHealthLink.
+    // What the student should see: a 240x240 QR code inside the SMART Health Link card.
+    function drawQr(text) {
+      var holder = document.getElementById("qr");
+      holder.hidden = false;
+      holder.textContent = "";
+      new QRCode(holder, {
+        text: text,
+        width: 240,
+        height: 240,
+        correctLevel: QRCode.CorrectLevel.L
+      });
+    }
+
+    // Assembles a FHIR R4 IPS document Bundle containing a Composition and all summary sections.
+    // Requests: none (builds JSON in memory from loaded resources).
+    // Reads: data.patient, data.problems, data.allergies, data.medications, data.immunizations, and data.results.
+    // What the student should see: used internally when encrypting and sharing the SMART Health Link.
+    function ipsBundle(data) {
+      var patientEntry = bundleEntry(data.patient);
+      var problems = (data.problems || []).map(bundleEntry);
+      var allergies = (data.allergies || []).map(bundleEntry);
+      var medications = (data.medications || []).map(bundleEntry);
+      var immunizations = (data.immunizations || []).map(bundleEntry);
+      var results = (data.results || []).map(bundleEntry);
+      var entries = [patientEntry].concat(problems, allergies, medications, immunizations, results);
+
+      var composition = {
+        resourceType: "Composition",
+        status: "final",
+        type: loinc("60591-5", "Patient summary Document"),
+        subject: { reference: patientEntry.fullUrl },
+        date: new Date().toISOString(),
+        title: "International Patient Summary",
+        author: [{ display: "SMART Patient App" }],
+        section: [
+          ipsSection("Problems", "11450-4", problems),
+          ipsSection("Allergies and intolerances", "48765-2", allergies),
+          ipsSection("Medications", "10160-0", medications),
+          ipsSection("Immunizations", "11369-6", immunizations),
+          ipsSection("Results", "30954-2", results)
+        ]
+      };
+      entries.unshift(bundleEntry(composition));
+
+      return {
+        resourceType: "Bundle",
+        type: "document",
+        timestamp: new Date().toISOString(),
+        entry: entries
+      };
+    }
+
+    // Wraps a cloned FHIR resource as a Bundle entry with a urn:uuid fullUrl.
+    // Requests: none (pure helper).
+    // Reads: resource.id (assigns a UUID on the clone if missing).
+    // What the student should see: valid document references inside the IPS Bundle.
+    function bundleEntry(resource) {
+      var copy = JSON.parse(JSON.stringify(resource || {}));
+      if (!copy.id) copy.id = crypto.randomUUID();
+      return { fullUrl: "urn:uuid:" + copy.id, resource: copy };
+    }
+
+    // Builds one IPS Composition section entry list or emptyReason.
+    // Requests: none (pure helper).
+    // Reads: entries[].fullUrl.
+    // What the student should see: structured IPS sections even when a section has no data.
+    function ipsSection(title, code, entries) {
+      var section = { title: title, code: loinc(code, title) };
+      if (entries.length) {
+        section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
+      } else {
+        section.emptyReason = { text: "No information available" };
+      }
+      return section;
+    }
+
+    // Creates a LOINC CodeableConcept object for IPS Composition metadata.
+    // Requests: none (pure helper).
+    // Reads: code and display strings.
+    // What the student should see: standards-compliant LOINC coding inside the IPS document.
+    function loinc(code, display) {
+      return { coding: [{ system: LOINC_SYSTEM, code: code, display: display }] };
+    }
+
+    // Reads a readable label from a FHIR CodeableConcept.
+    // Requests: none (pure helper).
+    // Reads: codeable.text, then codeable.coding[0].display or code.
+    // What the student should see: plain text names for conditions, allergies, and vaccines.
+    function codeText(codeable) {
+      if (!codeable) return "";
+      if (codeable.text) return codeable.text;
+      var coding = (codeable.coding || [])[0];
+      return (coding && (coding.display || coding.code)) || "";
+    }
+
+    // Extracts a readable medication name from a MedicationRequest resource.
+    // Requests: none (pure helper).
+    // Reads: resource.medicationCodeableConcept or resource.medicationReference.display.
+    // What the student should see: medication names in the Medications summary list.
+    function medicationName(resource) {
+      return codeText(resource && resource.medicationCodeableConcept)
+        || (resource && resource.medicationReference && resource.medicationReference.display)
+        || "Medication";
+    }
+
+    // Encodes bytes or a string using base64url (no padding) for SMART Health Links.
+    // Requests: none (pure helper).
+    // Reads: string or Uint8Array value.
+    // What the student should see: valid shlink:/ payload encoding.
+    function base64url(value) {
+      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+      var binary = "";
+      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
+      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+
     // Pulls valid Observation resources out of a FHIR search Bundle.
     // Requests: none (processes the Bundle returned by fetchObservations).
     // Reads: bundle.entry[].resource, resource.resourceType, and resource.status.
-    // What the student should see: erroneous ("entered-in-error") entries excluded so
-    // only valid results appear on screen.
+    // What the student should see: erroneous ("entered-in-error") entries excluded.
     function extractObservations(bundle) {
       var entries = bundle && Array.isArray(bundle.entry) ? bundle.entry : [];
       return entries
@@ -655,8 +1126,7 @@
     // Finds the most recent valid result for a single LOINC code (Height, HDL, or LDL).
     // Requests: none (searches the loaded observations array).
     // Reads: obs.code.coding, obs.effectiveDateTime, obs.issued, and obs.valueQuantity.
-    // What the student should see: the measure label, its latest value and unit together
-    // (or "Not recorded"), and the result date when present.
+    // What the student should see: measure label, latest value and unit together (or "Not recorded"), and date.
     function buildSingleResultRow(label, observations, loincCode) {
       var matches = observations
         .filter(function (obs) { return hasLoincCode(obs.code, loincCode); })
@@ -686,8 +1156,7 @@
     // Requests: none (searches the loaded observations array).
     // Reads: obs.code.coding, obs.component[].code.coding, obs.component[].valueQuantity,
     // obs.valueQuantity, obs.effectiveDateTime, and obs.issued.
-    // What the student should see: "systolic/diastolic unit" (for example, "120/80 mmHg")
-    // with its date, a note if only one reading exists, or "Not recorded" if missing.
+    // What the student should see: "systolic/diastolic unit" with its date, or "Not recorded".
     function buildBloodPressureRow(observations) {
       var preferredPanelResult = findBestPanelResult(observations, CODES.bpPanel);
       if (preferredPanelResult.complete) {
@@ -1080,6 +1549,48 @@
       if (age < 0) return "Not recorded";
       if (age === 0) return "Less than 1 year";
       return age + (age === 1 ? " year" : " years");
+    }
+
+    // Copies the SMART Health Link textarea value using a fallback selection API.
+    // Requests: none.
+    // Reads: share-link textarea content.
+    // What the student should see: confirmation text or prompt to copy manually.
+    function fallbackCopy(box) {
+      box.select();
+      try {
+        document.execCommand("copy");
+        showShareStatus("Health link copied to clipboard.");
+      } catch (e) {
+        showShareStatus("Select the URL above and copy it.");
+      }
+    }
+
+    // Displays a status message in the SMART Health Link card.
+    // Requests: none.
+    // Reads: message string.
+    // What the student should see: plain-language progress or confirmation text.
+    function showShareStatus(message) {
+      var el = document.getElementById("share-status");
+      el.textContent = message;
+      el.hidden = false;
+    }
+
+    // Hides the SMART Health Link status banner.
+    // Requests: none.
+    // Reads: none.
+    // What the student should see: stale progress text cleared on error.
+    function hideShareStatus() {
+      document.getElementById("share-status").hidden = true;
+    }
+
+    // Displays a plain-language error inside the SMART Health Link card.
+    // Requests: none.
+    // Reads: message string.
+    // What the student should see: readable error text if encryption or hosting fails.
+    function showShareError(message) {
+      var el = document.getElementById("share-error");
+      el.textContent = "Could not create SMART Health Link: " + message;
+      el.hidden = false;
     }
 
     // Turns a failed Patient read or sign-in error into plain-language text.
