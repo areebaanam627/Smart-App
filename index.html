@@ -734,14 +734,237 @@
         white-space: normal;
       }
     }
+
+    /* Reading comfort & accessibility modes */
+    html.text-large { font-size: 115%; }
+    html.text-xlarge { font-size: 130%; }
+
+    html.high-contrast {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #f2f2f2;
+      --border: #000000;
+      --border-strong: #000000;
+      --text: #000000;
+      --text-muted: #1a1a1a;
+      --accent: #003366;
+      --accent-hover: #001f3f;
+      --accent-soft: #e8eef5;
+    }
+
+    html.high-contrast .card,
+    html.high-contrast .badge,
+    html.high-contrast .button,
+    html.high-contrast select,
+    html.high-contrast input[type="text"],
+    html.high-contrast details.disclosure {
+      border-width: 2px;
+    }
+
+    body.simple-mode .tech-label {
+      display: none;
+    }
+
+    .comfort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 0.65rem;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1.1rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .comfort-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 0.2rem;
+    }
+
+    .chip-btn {
+      min-height: 2.2rem;
+      padding: 0.25rem 0.65rem;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-btn[aria-pressed="true"] {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .signin-steps {
+      margin: 0 0 1rem;
+      padding-left: 1.35rem;
+      color: var(--text-muted);
+    }
+
+    .signin-steps li { margin-bottom: 0.25rem; }
+
+    .role-box {
+      padding: 1rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-subtle);
+      margin: 0.9rem 0;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.45rem 0.7rem;
+      font: inherit;
+      font-size: 0.98rem;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin: 0.5rem 0 0.9rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.65rem 0.75rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin-top: 0.15rem;
+      flex: 0 0 auto;
+    }
+
+    .consent-gate {
+      border: 2px solid var(--accent);
+    }
+
+    .caregiver-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem 1rem;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.1rem;
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+    }
+
+    .glance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .glance-tile {
+      display: block;
+      padding: 0.9rem 1rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .glance-tile:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .glance-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .glance-value {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .glance-link {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .glance-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .comfort-bar,
+      .jump-nav,
+      .action-group,
+      .record-footer,
+      #signed-out,
+      #shl-section,
+      #caregiver-consent-gate,
+      #encounter-select {
+        display: none !important;
+      }
+
+      body { background: #ffffff; color: #000000; font-size: 11pt; }
+      .page { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #999999; break-inside: avoid; }
+    }
   </style>
 </head>
-<body>
-  <div class="page">
+<body class="simple-mode">
+  <div class="page" id="top">
     <header class="page-header">
       <h1>Patient record &amp; visit summary</h1>
-      <p class="page-subtitle">A single view for caregivers to review visits, medications, lab results, and health summaries from the SMART Health IT R4 sandbox.</p>
+      <p class="page-subtitle">A simple, single view to review visits, medicines, lab tests, and health summaries.</p>
     </header>
+
+    <div class="comfort-bar" role="region" aria-label="Reading comfort options">
+      <span class="comfort-label">Text size:</span>
+      <button type="button" class="chip-btn" id="font-normal-btn" aria-pressed="true">Normal</button>
+      <button type="button" class="chip-btn" id="font-large-btn" aria-pressed="false">Large</button>
+      <button type="button" class="chip-btn" id="font-xlarge-btn" aria-pressed="false">Extra large</button>
+      <button type="button" class="chip-btn" id="contrast-btn" aria-pressed="false">Higher contrast</button>
+      <button type="button" class="chip-btn" id="tech-labels-btn" aria-pressed="false">Show technical names</button>
+      <button type="button" class="chip-btn" id="speak-btn" aria-pressed="false" hidden>Listen to summary</button>
+      <button type="button" class="chip-btn" id="print-btn" hidden>Print</button>
+    </div>
 
     <main>
       <div id="loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
@@ -752,34 +975,163 @@
       <p id="error" class="notice notice-error" role="alert" hidden></p>
 
       <section id="signed-out" class="card" aria-labelledby="signed-out-heading">
-        <h2 id="signed-out-heading">Sign in to review a patient's visit</h2>
-        <p>Sign in through the SMART Health IT sandbox to consolidate a patient's hospital or clinic encounters, medications, lab results, allergies, visit notes, International Patient Summary (IPS), and scannable SMART Health Link into one view.</p>
-        <nav class="action-group" aria-label="App links">
-          <a class="button button-primary" href="./launch.html">Sign in</a>
-          <a class="button button-secondary" href="./health.html">Health check</a>
-        </nav>
+        <h2 id="signed-out-heading">Sign in to view a health record</h2>
+        <p>Follow three easy steps:</p>
+        <ol class="signin-steps">
+          <li>Choose whether you are a <strong>Patient</strong> or a <strong>Caregiver</strong> below.</li>
+          <li>Sign in on the next screen and pick the patient.</li>
+          <li>Caregivers review and agree to a permission form before opening the record.</li>
+        </ol>
+
+        <form id="signin-form">
+          <div class="field" style="max-width: 28rem;">
+            <label for="signin-role">Who is signing in?</label>
+            <select id="signin-role">
+              <option value="patient">Patient — looking at my own record</option>
+              <option value="caregiver">Caregiver — helping someone else</option>
+            </select>
+          </div>
+
+          <div id="signin-caregiver-box" class="role-box" hidden>
+            <p style="font-weight: 600; margin-bottom: 0.65rem;">Caregiver details (used to record permission)</p>
+            <div class="identity-grid" style="grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));">
+              <div class="field">
+                <label for="signin-caregiver-name">Your name (optional)</label>
+                <input id="signin-caregiver-name" type="text" autocomplete="name" placeholder="Example: Alex Patel">
+              </div>
+              <div class="field">
+                <label for="signin-caregiver-rel">How are you connected?</label>
+                <select id="signin-caregiver-rel">
+                  <option value="FAMMEMB">Family member</option>
+                  <option value="SPS">Spouse or partner</option>
+                  <option value="PRN">Parent</option>
+                  <option value="CHILD">Adult child</option>
+                  <option value="FRND">Friend</option>
+                  <option value="GUARD">Legal guardian / Power of attorney</option>
+                  <option value="OTH">Other caregiver</option>
+                </select>
+              </div>
+            </div>
+            <p class="section-note" style="margin-top: 0.65rem;">After picking the patient, you will see a clear permission box before any health information is displayed.</p>
+          </div>
+
+          <nav class="action-group" aria-label="App links">
+            <button type="submit" id="signin-submit-btn" class="button button-primary">Sign in</button>
+            <a class="button button-secondary" href="./health.html">Health check</a>
+          </nav>
+        </form>
+      </section>
+
+      <section id="caregiver-consent-gate" class="card consent-gate" aria-labelledby="consent-gate-heading" hidden>
+        <h2 id="consent-gate-heading">Caregiver permission needed</h2>
+        <p id="consent-gate-intro">Before viewing health records, please confirm your name, relationship, and which information the patient allows you to see.</p>
+        <p id="consent-gate-error" class="notice notice-error" role="alert" hidden></p>
+
+        <form id="consent-gate-form">
+          <div class="identity-grid" style="grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-bottom: 1rem;">
+            <div class="field">
+              <label for="consent-cg-name">Your name</label>
+              <input id="consent-cg-name" type="text" placeholder="Example: Alex Patel">
+            </div>
+            <div class="field">
+              <label for="consent-cg-rel">Relationship to patient</label>
+              <select id="consent-cg-rel">
+                <option value="FAMMEMB">Family member</option>
+                <option value="SPS">Spouse or partner</option>
+                <option value="PRN">Parent</option>
+                <option value="CHILD">Adult child</option>
+                <option value="FRND">Friend</option>
+                <option value="GUARD">Legal guardian / Power of attorney</option>
+                <option value="OTH">Other caregiver</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset style="border: 0; padding: 0; margin: 0 0 0.85rem;">
+            <legend style="font-weight: 700; margin-bottom: 0.35rem;">What are you allowed to view?</legend>
+            <div class="checkbox-list">
+              <label class="checkbox-item">
+                <input type="checkbox" id="consent-allow-meds" checked>
+                <span><strong>Medicines</strong> — prescribed, picked up at the pharmacy, and reported by the patient</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="consent-allow-labs" checked>
+                <span><strong>Lab tests &amp; measurements</strong> — blood work, height, blood pressure, and cholesterol</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="consent-allow-visits" checked>
+                <span><strong>Visits, appointments &amp; health history</strong> — past visits, conditions, allergies, vaccines, and visit notes</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field" style="max-width: 22rem; margin-bottom: 1rem;">
+            <label for="consent-duration">How long should this permission last?</label>
+            <select id="consent-duration">
+              <option value="1">Today only (until I sign out)</option>
+              <option value="30" selected>30 days</option>
+              <option value="90">90 days</option>
+              <option value="365">1 year</option>
+            </select>
+          </div>
+
+          <label class="checkbox-item" style="margin-bottom: 1rem;">
+            <input type="checkbox" id="consent-confirm-check" required>
+            <span>I confirm the patient has given me permission to view the selected health information.</span>
+          </label>
+
+          <div class="action-group">
+            <button type="submit" id="consent-agree-btn" class="button button-primary">I agree — open record</button>
+            <button type="button" id="consent-cancel-btn" class="button button-secondary">Cancel and sign out</button>
+          </div>
+        </form>
       </section>
 
       <div id="record" hidden>
+        <div id="caregiver-mode-banner" class="caregiver-banner" role="region" aria-label="Caregiver mode status" hidden>
+          <span id="caregiver-mode-text">Caregiver view active.</span>
+          <button type="button" id="revoke-consent-btn" class="button button-secondary" style="min-height: 2.3rem; padding: 0.35rem 0.85rem; font-size: 0.9rem;">End permission &amp; sign out</button>
+        </div>
+
+        <p id="caregiver-save-note" class="notice notice-warn" role="status" hidden></p>
+
         <nav class="jump-nav" aria-label="Record sections">
           <a href="#identity-section">Patient</a>
           <a href="#visit-section">Visit view</a>
           <a href="#appointments-section">Appointments</a>
-          <a href="#medications-section">Medications</a>
-          <a href="#results-section">Results &amp; labs</a>
-          <a href="#summary-section">IPS &amp; safety</a>
+          <a href="#medications-section">Medicines</a>
+          <a href="#results-section">Tests &amp; labs</a>
+          <a href="#summary-section">Health summary</a>
           <a href="#notes-section">Visit notes</a>
-          <a href="#shl-section">Share (SHL)</a>
+          <a href="#shl-section">Share link</a>
           <a href="#caregiver-section">Privacy &amp; access</a>
         </nav>
+
+        <div id="at-a-glance" class="glance-grid" aria-label="Quick overview">
+          <a class="glance-tile" href="#appointments-section">
+            <span class="glance-label">Next appointment</span>
+            <span class="glance-value" id="glance-appointment">Checking…</span>
+            <span class="glance-link">View appointments →</span>
+          </a>
+          <a class="glance-tile" href="#medications-section">
+            <span class="glance-label">Medicines listed</span>
+            <span class="glance-value" id="glance-meds">Checking…</span>
+            <span class="glance-link">Review medicines →</span>
+          </a>
+          <a class="glance-tile" href="#summary-section">
+            <span class="glance-label">Allergies</span>
+            <span class="glance-value" id="glance-allergies">Checking…</span>
+            <span class="glance-link">Check safety →</span>
+          </a>
+        </div>
 
         <p id="consent-banner" class="notice notice-warn" role="status" hidden></p>
 
         <section id="identity-section" class="card" aria-labelledby="identity-heading">
           <div class="card-header">
             <div>
-              <h2 id="identity-heading">Patient identity</h2>
-              <p class="section-note">Identifiers are masked for privacy. No sensitive numbers are stored in browser history.</p>
+              <h2 id="identity-heading">Patient details</h2>
+              <p class="section-note">Health card and medical numbers are partly hidden to protect privacy.</p>
             </div>
           </div>
           <dl class="identity-grid">
@@ -881,6 +1233,7 @@
               <p class="section-note">Scheduled visits, status, clinician, and location.</p>
             </div>
           </div>
+          <div id="appointments-restricted" class="notice notice-warn" hidden>Appointments are hidden based on active permission rules.</div>
           <div id="appointments-body">
             <p class="muted">Loading appointments…</p>
           </div>
@@ -889,29 +1242,29 @@
         <section id="medications-section" class="card" aria-labelledby="medications-heading">
           <div class="card-header">
             <div>
-              <h2 id="medications-heading">Medications</h2>
-              <p class="section-note" id="medications-scope-note">Prescribed orders, pharmacy dispenses, and patient-reported medications.</p>
+              <h2 id="medications-heading">Medicines</h2>
+              <p class="section-note" id="medications-scope-note">Prescribed medicines, pharmacy pickups, and medicines the patient reports taking.</p>
             </div>
           </div>
 
           <div id="meds-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
             <span class="spinner" aria-hidden="true"></span>
-            <span>Loading medications…</span>
+            <span>Loading medicines…</span>
           </div>
 
-          <div id="meds-restricted" class="notice notice-warn" hidden>Medications are hidden based on the patient's active Consent preferences.</div>
+          <div id="meds-restricted" class="notice notice-warn" hidden>Medicines are hidden based on active permission rules.</div>
 
           <div id="meds-content">
             <div class="subsection">
-              <h3>Prescribed medications <span class="muted">(MedicationRequest &amp; Medication)</span></h3>
+              <h3>Prescribed medicines <span class="muted tech-label">(MedicationRequest &amp; Medication)</span></h3>
               <ul id="med-requests-list" class="record-list"></ul>
             </div>
             <div class="subsection">
-              <h3>Dispensed by pharmacy <span class="muted">(MedicationDispense)</span></h3>
+              <h3>Picked up at pharmacy <span class="muted tech-label">(MedicationDispense)</span></h3>
               <ul id="med-dispenses-list" class="record-list"></ul>
             </div>
             <div class="subsection">
-              <h3>Patient-reported medications <span class="muted">(MedicationStatement)</span></h3>
+              <h3>Reported by patient <span class="muted tech-label">(MedicationStatement)</span></h3>
               <ul id="med-statements-list" class="record-list"></ul>
             </div>
           </div>
@@ -920,21 +1273,21 @@
         <section id="results-section" class="card" aria-labelledby="results-heading">
           <div class="card-header">
             <div>
-              <h2 id="results-heading">Recent results &amp; lab reports</h2>
-              <p class="section-note" id="results-scope-note">Key vitals and lipid measures, plus grouped laboratory reports and reference ranges.</p>
+              <h2 id="results-heading">Recent tests &amp; lab results</h2>
+              <p class="section-note" id="results-scope-note">Key health measurements, lab reports, and normal ranges when provided by the lab.</p>
             </div>
           </div>
 
           <div id="results-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
             <span class="spinner" aria-hidden="true"></span>
-            <span>Loading recent results and labs…</span>
+            <span>Loading tests and lab results…</span>
           </div>
 
-          <div id="labs-restricted" class="notice notice-warn" hidden>Results and lab reports are hidden based on the patient's active Consent preferences.</div>
+          <div id="labs-restricted" class="notice notice-warn" hidden>Lab tests and measurements are hidden based on active permission rules.</div>
 
           <div id="results-content">
             <div class="subsection">
-              <h3>Key measures</h3>
+              <h3>Key measurements</h3>
               <p id="results-error" class="notice notice-error" role="alert" hidden></p>
               <p id="results-empty" class="notice" role="status" hidden>This sandbox patient has no matching observations for Height, Blood pressure, HDL, or LDL.</p>
               <table id="results-table" class="data-table" hidden>
@@ -951,20 +1304,20 @@
             </div>
 
             <div class="subsection">
-              <h3>Grouped lab reports <span class="muted">(DiagnosticReport)</span></h3>
+              <h3>Lab reports <span class="muted tech-label">(DiagnosticReport)</span></h3>
               <div id="diagnostic-reports-body"></div>
             </div>
 
             <div class="subsection">
-              <h3>Laboratory results <span class="muted">(Observation, category laboratory)</span></h3>
+              <h3>Detailed lab results <span class="muted tech-label">(Observation, category laboratory)</span></h3>
               <table id="labs-table" class="data-table" hidden>
                 <caption class="sr-only">Laboratory observations with value, reference range, interpretation flag, and date</caption>
                 <thead>
                   <tr>
                     <th scope="col">Test</th>
                     <th scope="col">Result</th>
-                    <th scope="col">Reference range</th>
-                    <th scope="col">Flag</th>
+                    <th scope="col">Normal range</th>
+                    <th scope="col">Note</th>
                     <th scope="col">Date</th>
                   </tr>
                 </thead>
@@ -978,31 +1331,33 @@
         <section id="summary-section" class="card" aria-labelledby="summary-heading">
           <div class="card-header">
             <div>
-              <h2 id="summary-heading">International Patient Summary (IPS)</h2>
-              <p class="section-note">Core health context assembled in the browser for the signed-in patient.</p>
+              <h2 id="summary-heading">Health summary <span class="muted tech-label">(International Patient Summary / IPS)</span></h2>
+              <p class="section-note">A simple list of health conditions, allergies, medicines, and vaccines to bring to an appointment.</p>
             </div>
           </div>
 
           <div id="summary-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
             <span class="spinner" aria-hidden="true"></span>
-            <span>Loading summary sections…</span>
+            <span>Loading health summary…</span>
           </div>
+
+          <div id="visits-restricted" class="notice notice-warn" hidden>Health history, conditions, allergies, vaccines, and visit notes are hidden based on active permission rules.</div>
 
           <div id="summary-content" class="summary-grid" hidden>
             <div>
-              <h3>Health conditions <span class="muted">(Condition)</span></h3>
+              <h3>Health conditions <span class="muted tech-label">(Condition)</span></h3>
               <ul id="problems" class="summary-list"></ul>
             </div>
             <div>
-              <h3>Allergies &amp; intolerances <span class="muted">(AllergyIntolerance)</span></h3>
+              <h3>Allergies &amp; reactions <span class="muted tech-label">(AllergyIntolerance)</span></h3>
               <ul id="allergies" class="summary-list"></ul>
             </div>
             <div>
-              <h3>Medications <span class="muted">(IPS list)</span></h3>
+              <h3>Medicines <span class="muted tech-label">(IPS list)</span></h3>
               <ul id="medications" class="summary-list"></ul>
             </div>
             <div>
-              <h3>Immunizations <span class="muted">(Immunization)</span></h3>
+              <h3>Vaccines <span class="muted tech-label">(Immunization)</span></h3>
               <ul id="immunizations" class="summary-list"></ul>
             </div>
           </div>
@@ -1011,18 +1366,19 @@
         <section id="notes-section" class="card" aria-labelledby="notes-heading">
           <div class="card-header">
             <div>
-              <h2 id="notes-heading">Visit summaries &amp; discharge notes</h2>
-              <p class="section-note">Clinical documents linked to this patient or selected visit (DocumentReference).</p>
+              <h2 id="notes-heading">Visit notes &amp; discharge summaries</h2>
+              <p class="section-note">Written summaries from a clinic or hospital visit<span class="tech-label"> (DocumentReference)</span>.</p>
             </div>
           </div>
+          <div id="notes-restricted" class="notice notice-warn" hidden>Visit notes are hidden based on active permission rules.</div>
           <ul id="documents-list" class="record-list"></ul>
         </section>
 
         <section id="shl-section" class="card" aria-labelledby="shl-heading">
           <div class="card-header">
             <div>
-              <h2 id="shl-heading">SMART Health Link</h2>
-              <p class="section-note">Encrypts a FHIR document Bundle (IPS or selected visit brief) in the browser, hosts the encrypted file on api.vaxx.link, and creates a scannable QR code.</p>
+              <h2 id="shl-heading">Share with a doctor <span class="muted tech-label">(SMART Health Link)</span></h2>
+              <p class="section-note">Create a private link or QR code to show at an appointment. The summary is encrypted before leaving your device.</p>
             </div>
           </div>
 
@@ -1031,11 +1387,11 @@
             <div class="share-options">
               <label class="radio-label">
                 <input type="radio" name="shl-mode" value="ips" checked>
-                Full International Patient Summary (IPS)
+                Full health summary (IPS)
               </label>
               <label class="radio-label">
                 <input type="radio" name="shl-mode" value="visit" id="shl-mode-visit">
-                Selected visit brief
+                Selected visit only
               </label>
             </div>
           </fieldset>
@@ -1049,7 +1405,7 @@
           <p id="share-error" class="notice notice-error" role="alert" hidden style="margin-top: 0.9rem;"></p>
 
           <div id="share-output" class="share-output" hidden>
-            <label for="share-link" class="share-label">SMART Health Link viewer URL</label>
+            <label for="share-link" class="share-label">Health link web address</label>
             <textarea id="share-link" readonly></textarea>
             <div id="qr" class="qr-wrap" aria-label="QR code for the SMART Health Link" hidden></div>
           </div>
@@ -1058,30 +1414,30 @@
         <section id="caregiver-section" class="card" aria-labelledby="caregiver-heading">
           <div class="card-header">
             <div>
-              <h2 id="caregiver-heading">Caregiver access, privacy &amp; source details</h2>
-              <p class="section-note">Supporting FHIR resources explaining who is assisting, consent limits, care team contacts, provenance, and activity.</p>
+              <h2 id="caregiver-heading">Privacy, caregiver access &amp; sources</h2>
+              <p class="section-note">See who has permission to view this record, the care team, where data came from, and recent activity.</p>
             </div>
           </div>
 
           <details class="disclosure" open>
-            <summary>Caregiver &amp; consent (<span class="muted">RelatedPerson, Consent</span>)</summary>
+            <summary>Caregiver &amp; permission<span class="muted tech-label"> (RelatedPerson, Consent)</span></summary>
             <div class="disclosure-body">
               <h3>Authorized caregiver(s)</h3>
               <ul id="related-persons-list" class="record-list"></ul>
-              <h3 style="margin-top: 0.95rem;">Active consent rules</h3>
+              <h3 style="margin-top: 0.95rem;">Active permission rules</h3>
               <ul id="consents-list" class="record-list"></ul>
             </div>
           </details>
 
           <details class="disclosure">
-            <summary>Care team &amp; facilities (<span class="muted">Practitioner, PractitionerRole, Organization, Location</span>)</summary>
+            <summary>Care team &amp; clinics<span class="muted tech-label"> (Practitioner, PractitionerRole, Organization, Location)</span></summary>
             <div class="disclosure-body">
               <ul id="care-team-list" class="record-list"></ul>
             </div>
           </details>
 
           <details class="disclosure">
-            <summary>Where this data came from (<span class="muted">Provenance</span>)</summary>
+            <summary>Where this data came from<span class="muted tech-label"> (Provenance)</span></summary>
             <div class="disclosure-body">
               <p id="source-summary" class="muted"></p>
               <ul id="provenance-list" class="record-list"></ul>
@@ -1089,33 +1445,36 @@
           </details>
 
           <details class="disclosure">
-            <summary>Access &amp; share log (<span class="muted">AuditEvent &amp; this session</span>)</summary>
+            <summary>Activity log<span class="muted tech-label"> (AuditEvent &amp; this session)</span></summary>
             <div class="disclosure-body">
-              <h3>Server audit events</h3>
+              <h3>Server activity log</h3>
               <ul id="server-audit-list" class="record-list"></ul>
-              <h3 style="margin-top: 0.95rem;">This browser session</h3>
+              <h3 style="margin-top: 0.95rem;">This visit on your device</h3>
               <ul id="session-audit-list" class="record-list"></ul>
             </div>
           </details>
 
           <details class="disclosure">
-            <summary>Server technical details (<span class="muted">CapabilityStatement &amp; import notes</span>)</summary>
+            <summary>Technical details<span class="muted tech-label"> (CapabilityStatement &amp; import notes)</span></summary>
             <div class="disclosure-body">
               <p id="capability-summary"></p>
-              <p class="muted">SMART scopes use v1 <code>.read</code> syntax for compatibility with the SMART Health IT R4 launcher (SMART v2 equivalents use <code>.rs</code>, e.g., <code>patient/Encounter.rs</code>). Multi-source imports using <code>Bundle (type: transaction)</code> are reserved for an app-owned backend server and are not displayed to patients.</p>
+              <p class="muted">SMART scopes use v1 <code>.read</code> syntax for compatibility with the SMART Health IT R4 launcher (SMART v2 equivalents use <code>.rs</code>, e.g., <code>patient/Encounter.rs</code>). Caregiver sign-in adds <code>patient/RelatedPerson.write</code> and <code>patient/Consent.write</code> only to record caregiver consent. Multi-source imports using <code>Bundle (type: transaction)</code> are reserved for an app-owned backend server and are not displayed to patients.</p>
             </div>
           </details>
         </section>
 
         <div class="record-footer">
-          <a href="./" id="sign-out" class="button button-secondary">Sign out</a>
-          <span class="section-note">Signing out clears your session token and local activity log.</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.7rem;">
+            <a href="./" id="sign-out" class="button button-secondary">Sign out</a>
+            <a href="#top" class="button button-secondary">Back to top</a>
+          </div>
+          <span class="section-note">Signing out clears your session and activity log.</span>
         </div>
       </div>
     </main>
 
     <footer class="page-footer">
-      <p>Read-only caregiver viewer connected to the SMART Health IT R4 sandbox. Supports Patient, Encounter, Appointment, MedicationRequest, MedicationDispense, MedicationStatement, Medication, Observation, DiagnosticReport, Condition, AllergyIntolerance, DocumentReference, Immunization, RelatedPerson, Consent, Practitioner, PractitionerRole, Organization, Location, Provenance, AuditEvent, CapabilityStatement, and Bundle/Composition for SMART Health Links.</p>
+      <p>SMART Health IT R4 sandbox app. Patients get read-only access to their record; caregivers confirm permission before viewing records.</p>
     </footer>
   </div>
 
@@ -1134,11 +1493,21 @@
       ldl: "13457-7"
     };
 
+    var ROLE_KEY = "smart_launch_role";
+    var CAREGIVER_KEY = "smart_caregiver_info";
+    var ACTIVE_CONSENT_KEY = "smart_active_caregiver_consent";
+    var V3_ROLE_SYSTEM = "http://terminology.hl7.org/CodeSystem/v3-RoleCode";
+    var FHIR_RESOURCE_TYPES_SYSTEM = "http://hl7.org/fhir/resource-types";
+
     var appState = {
       client: null,
       patientId: "",
       serverUrl: "",
       retrievedAt: "",
+      role: "patient",
+      caregiverInfo: null,
+      activeConsentResource: null,
+      activeRelatedPersonResource: null,
       patient: null,
       capabilities: null,
       supportedResources: null,
@@ -1160,7 +1529,7 @@
       provenances: [],
       auditEvents: [],
       resourceMap: {},
-      consentFilter: { active: false, restrict: false, allowed: {}, summary: "" },
+      consentFilter: { active: false, restrict: false, allowed: { medications: true, labs: true, visits: true }, summary: "" },
       sessionAudit: [],
       viewData: {
         medicationRequests: [],
@@ -1176,15 +1545,18 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
 
+    initComfortToolbar();
+    initSignInForm();
+
     if (cameBackFromAuth) {
       setLoading(true, "Completing sign-in and loading the patient record…");
       document.getElementById("signed-out").hidden = true;
     }
 
-    // Completes SMART on FHIR OAuth sign-in and initializes the consolidated caregiver view.
+    // Completes SMART on FHIR OAuth sign-in and starts either the Patient or Caregiver flow.
     // Requests: exchanges OAuth authorization code for token or restores active session.
-    // Reads: OAuth query parameters via fhir-client.js.
-    // What the user sees: loading status during auth, then the full patient/visit record or error.
+    // Reads: OAuth query parameters via fhir-client.js and smart_launch_role from sessionStorage.
+    // What the user sees: loading status during auth, Caregiver consent gate if caregiver, or the record directly for patients.
     FHIR.oauth2.ready()
       .then(loadAllData)
       .catch(function (error) {
@@ -1197,10 +1569,21 @@
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
+      stopSpeaking();
       sessionStorage.clear();
       appState.sessionAudit = [];
       location.href = "./";
     });
+
+    document.getElementById("consent-cancel-btn").addEventListener("click", function () {
+      stopSpeaking();
+      sessionStorage.clear();
+      appState.sessionAudit = [];
+      location.href = "./";
+    });
+
+    document.getElementById("consent-gate-form").addEventListener("submit", handleGrantCaregiverConsent);
+    document.getElementById("revoke-consent-btn").addEventListener("click", handleRevokeCaregiverConsent);
 
     document.getElementById("encounter-select").addEventListener("change", function (event) {
       selectEncounter(event.target.value);
@@ -1227,6 +1610,154 @@
       }
     });
 
+    // Wires up the signed-out Patient / Caregiver dropdown so users pick their role before launching OAuth.
+    // Requests: none (stores role/caregiver info in sessionStorage and navigates to launch.html?role=...).
+    // Reads: signin-role, signin-caregiver-name, signin-caregiver-rel.
+    // What the user sees: simple caregiver name/relationship inputs appear only when Caregiver is selected.
+    function initSignInForm() {
+      var roleSelect = document.getElementById("signin-role");
+      var cgBox = document.getElementById("signin-caregiver-box");
+      var form = document.getElementById("signin-form");
+      if (!roleSelect || !cgBox || !form) return;
+
+      roleSelect.addEventListener("change", function () {
+        cgBox.hidden = roleSelect.value !== "caregiver";
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var chosenRole = roleSelect.value === "caregiver" ? "caregiver" : "patient";
+        try {
+          sessionStorage.setItem(ROLE_KEY, chosenRole);
+          if (chosenRole === "caregiver") {
+            var relSelect = document.getElementById("signin-caregiver-rel");
+            var relOpt = relSelect.options[relSelect.selectedIndex];
+            sessionStorage.setItem(CAREGIVER_KEY, JSON.stringify({
+              name: document.getElementById("signin-caregiver-name").value.trim(),
+              relationshipCode: relSelect.value,
+              relationshipLabel: relOpt ? relOpt.textContent : "Family member"
+            }));
+          } else {
+            sessionStorage.removeItem(CAREGIVER_KEY);
+            sessionStorage.removeItem(ACTIVE_CONSENT_KEY);
+          }
+        } catch (e) {}
+        location.href = "./launch.html?role=" + encodeURIComponent(chosenRole);
+      });
+    }
+
+    // Initializes the low-tech-literacy reading comfort toolbar (text size, high contrast,
+    // simple vs technical names, read-aloud speech, and print button).
+    // Requests: none (client-side accessibility preferences only; never stores health data).
+    // Reads: click events on toolbar buttons.
+    // What the user sees: comfortable larger text, higher contrast, spoken summaries, or printable sheets.
+    function initComfortToolbar() {
+      var normalBtn = document.getElementById("font-normal-btn");
+      var largeBtn = document.getElementById("font-large-btn");
+      var xlargeBtn = document.getElementById("font-xlarge-btn");
+      var contrastBtn = document.getElementById("contrast-btn");
+      var techBtn = document.getElementById("tech-labels-btn");
+      var speakBtn = document.getElementById("speak-btn");
+      var printBtn = document.getElementById("print-btn");
+
+      function setTextSize(size) {
+        var root = document.documentElement;
+        if (!root || !root.classList) return;
+        root.classList.remove("text-large", "text-xlarge");
+        if (size === "large") root.classList.add("text-large");
+        if (size === "xlarge") root.classList.add("text-xlarge");
+        normalBtn.setAttribute("aria-pressed", String(size === "normal"));
+        largeBtn.setAttribute("aria-pressed", String(size === "large"));
+        xlargeBtn.setAttribute("aria-pressed", String(size === "xlarge"));
+      }
+
+      if (normalBtn) normalBtn.addEventListener("click", function () { setTextSize("normal"); });
+      if (largeBtn) largeBtn.addEventListener("click", function () { setTextSize("large"); });
+      if (xlargeBtn) xlargeBtn.addEventListener("click", function () { setTextSize("xlarge"); });
+
+      if (contrastBtn) {
+        contrastBtn.addEventListener("click", function () {
+          var isOn = document.documentElement.classList.toggle("high-contrast");
+          contrastBtn.setAttribute("aria-pressed", String(isOn));
+        });
+      }
+
+      if (techBtn) {
+        techBtn.addEventListener("click", function () {
+          var showTech = techBtn.getAttribute("aria-pressed") !== "true";
+          techBtn.setAttribute("aria-pressed", String(showTech));
+          document.body.classList.toggle("simple-mode", !showTech);
+          techBtn.textContent = showTech ? "Hide technical names" : "Show technical names";
+        });
+      }
+
+      if (speakBtn && typeof window !== "undefined" && window.speechSynthesis) {
+        speakBtn.addEventListener("click", function () {
+          if (window.speechSynthesis.speaking) {
+            stopSpeaking();
+          } else {
+            speakRecordSummary();
+          }
+        });
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener("click", function () {
+          if (typeof window !== "undefined" && window.print) window.print();
+        });
+      }
+    }
+
+    // Reads a short plain-language summary aloud using the browser's built-in speech engine.
+    // Requests: none.
+    // Reads: appState.patient, allergies, appointments, medicationRequests, and targetedObservations.
+    // What the user sees/hears: a spoken overview for users who prefer listening over reading.
+    function speakRecordSummary() {
+      if (typeof window === "undefined" || !window.speechSynthesis || !appState.patient) return;
+      var speakBtn = document.getElementById("speak-btn");
+      var parts = [];
+      parts.push("Health summary for " + formatName(appState.patient) + ".");
+      if (isCategoryAllowed("visits")) {
+        parts.push(appState.allergies.length ? "Allergies recorded: " + appState.allergies.map(function (a) { return codeText(a.code) || "Unnamed allergy"; }).join(", ") + "." : "No allergies are recorded.");
+        var nextAppt = findNextAppointment();
+        if (nextAppt) {
+          parts.push("Next appointment: " + (formatDateTime(nextAppt.start) || "Date pending") + ".");
+        }
+      }
+      if (isCategoryAllowed("medications")) {
+        parts.push(appState.medicationRequests.length + " prescribed medicine" + (appState.medicationRequests.length === 1 ? "" : "s") + " listed.");
+      }
+      if (isCategoryAllowed("labs")) {
+        var bp = buildBloodPressureRow(appState.targetedObservations);
+        if (!bp.missing) parts.push("Latest blood pressure is " + bp.text + ".");
+      }
+      stopSpeaking();
+      var utterance = new SpeechSynthesisUtterance(parts.join(" "));
+      utterance.rate = 0.95;
+      utterance.onend = function () {
+        if (speakBtn) {
+          speakBtn.setAttribute("aria-pressed", "false");
+          speakBtn.textContent = "Listen to summary";
+        }
+      };
+      if (speakBtn) {
+        speakBtn.setAttribute("aria-pressed", "true");
+        speakBtn.textContent = "Stop listening";
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeaking() {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+      var speakBtn = document.getElementById("speak-btn");
+      if (speakBtn) {
+        speakBtn.setAttribute("aria-pressed", "false");
+        speakBtn.textContent = "Listen to summary";
+      }
+    }
+
     // Loads Patient, CapabilityStatement, core clinical resources, and supporting resources.
     // Requests: metadata, Patient, Encounter (with _include), Appointment, MedicationRequest
     // (with _include=MedicationRequest:medication), MedicationDispense, MedicationStatement,
@@ -1240,9 +1771,19 @@
       appState.serverUrl = (client && client.state && client.state.serverUrl) || "SMART FHIR Server";
       appState.retrievedAt = new Date().toISOString();
 
-      setLoading(true, "Loading patient identity and checking server capabilities…");
+      try {
+        appState.role = sessionStorage.getItem(ROLE_KEY) === "caregiver" ? "caregiver" : "patient";
+        var savedCg = sessionStorage.getItem(CAREGIVER_KEY);
+        appState.caregiverInfo = savedCg ? JSON.parse(savedCg) : null;
+      } catch (e) {
+        appState.role = "patient";
+        appState.caregiverInfo = null;
+      }
+
+      setLoading(true, "Loading patient details and checking server capabilities…");
       document.getElementById("signed-out").hidden = true;
       document.getElementById("error").hidden = true;
+      document.getElementById("caregiver-consent-gate").hidden = true;
 
       var patientPromise = client.patient.read();
       var capPromise = client.request("metadata?_format=json").catch(function () { return null; });
@@ -1254,84 +1795,430 @@
         logSessionAudit("READ", "Patient/" + appState.patientId);
 
         setLoading(false);
-        document.getElementById("record").hidden = false;
-        document.getElementById("results-loading").hidden = false;
-        document.getElementById("meds-loading").hidden = false;
-        document.getElementById("summary-loading").hidden = false;
 
-        renderPatientIdentity(appState.patient);
-        renderCapabilitySummary();
+        if (appState.role === "caregiver") {
+          var existingSessionConsent = readActiveSessionConsent();
+          if (existingSessionConsent && existingSessionConsent.patientId === appState.patientId) {
+            appState.activeConsentResource = existingSessionConsent.consent || null;
+            appState.activeRelatedPersonResource = existingSessionConsent.relatedPerson || null;
+            appState.caregiverInfo = existingSessionConsent.caregiverInfo || appState.caregiverInfo;
+            return loadClinicalData(client, existingSessionConsent.fallbackNote || "");
+          }
+          showCaregiverConsentGate();
+          return null;
+        }
 
-        var pid = encodeURIComponent(appState.patientId);
+        return loadClinicalData(client, "");
+      });
+    }
 
-        var obsTargetedPromise = isSupported("Observation")
-          ? fetchKeyObservations(client, appState.patientId).then(
-              function (bundle) { return { ok: true, bundle: bundle }; },
-              function (error) { return { ok: false, error: error }; }
-            )
-          : Promise.resolve({ ok: true, bundle: { entry: [] } });
+    // Displays the plain-language Caregiver Permission screen before revealing any health records.
+    // Requests: none (uses already-loaded Patient name and pending caregiver info from sessionStorage).
+    // Reads: appState.patient and appState.caregiverInfo.
+    // What the user sees: a clear checklist of what the caregiver is asking to view and how long access lasts.
+    function showCaregiverConsentGate() {
+      var patientName = formatName(appState.patient);
+      document.getElementById("consent-gate-intro").textContent =
+        "You are signing in as a caregiver to help " + patientName + ". Please confirm your details and choose which health information you have permission to see.";
+      document.getElementById("consent-cg-name").value = (appState.caregiverInfo && appState.caregiverInfo.name) || "";
+      document.getElementById("consent-cg-rel").value = (appState.caregiverInfo && appState.caregiverInfo.relationshipCode) || "FAMMEMB";
+      document.getElementById("consent-allow-meds").checked = true;
+      document.getElementById("consent-allow-labs").checked = true;
+      document.getElementById("consent-allow-visits").checked = true;
+      document.getElementById("consent-confirm-check").checked = false;
+      document.getElementById("consent-gate-error").hidden = true;
+      document.getElementById("record").hidden = true;
+      document.getElementById("caregiver-consent-gate").hidden = false;
+      document.getElementById("consent-cg-name").focus();
+    }
 
-        return Promise.all([
-          obsTargetedPromise,
-          safeSearch(client, "Encounter", "Encounter?patient=" + pid + "&_sort=-date&_count=25&_include=Encounter:service-provider&_include=Encounter:participant&_include=Encounter:location"),
-          safeSearch(client, "Appointment", "Appointment?patient=" + pid + "&_sort=-date&_count=15"),
-          safeSearch(client, "MedicationRequest", "MedicationRequest?patient=" + pid + "&_include=MedicationRequest:medication&_sort=-authoredon&_count=30"),
-          safeSearch(client, "MedicationDispense", "MedicationDispense?patient=" + pid + "&_count=30"),
-          safeSearch(client, "MedicationStatement", "MedicationStatement?patient=" + pid + "&_count=30"),
-          safeSearch(client, "Observation", "Observation?patient=" + pid + "&category=laboratory&_sort=-date&_count=40"),
-          safeSearch(client, "DiagnosticReport", "DiagnosticReport?patient=" + pid + "&_sort=-date&_count=20"),
-          safeSearch(client, "Condition", "Condition?patient=" + pid + "&_count=30"),
-          safeSearch(client, "AllergyIntolerance", "AllergyIntolerance?patient=" + pid + "&_count=30"),
-          safeSearch(client, "Immunization", "Immunization?patient=" + pid + "&_count=30"),
-          safeSearch(client, "DocumentReference", "DocumentReference?patient=" + pid + "&_sort=-date&_count=20"),
-          safeSearch(client, "RelatedPerson", "RelatedPerson?patient=" + pid + "&_count=15"),
-          safeSearch(client, "Consent", "Consent?patient=" + pid + "&_count=15"),
-          safeSearch(client, "Provenance", "Provenance?patient=" + pid + "&_count=20"),
-          safeSearch(client, "AuditEvent", "AuditEvent?patient=" + pid + "&_count=20")
-        ]).then(function (results) {
-          var obsOutcome = results[0];
-          appState.targetedObservations = obsOutcome.ok ? extractResources(obsOutcome.bundle, "Observation") : [];
-          appState.encounters = results[1].primary;
-          appState.appointments = results[2].primary;
-          appState.medicationRequests = results[3].primary;
-          appState.medicationDispenses = results[4].primary;
-          appState.medicationStatements = results[5].primary;
-          appState.allLabObservations = results[6].primary;
-          appState.diagnosticReports = results[7].primary;
-          appState.conditions = results[8].primary;
-          appState.allergies = results[9].primary;
-          appState.immunizations = results[10].primary;
-          appState.documents = results[11].primary;
-          appState.relatedPersons = results[12].primary;
-          appState.consents = results[13].primary;
-          appState.provenances = results[14].primary;
-          appState.auditEvents = results[15].primary;
+    // Validates caregiver permission inputs, creates FHIR RelatedPerson + Consent resources
+    // on the sandbox (or enforces them locally if the server rejects writes), then opens the record.
+    // Requests: POST RelatedPerson and POST Consent via appState.client.create().
+    // Reads: consent-cg-name, consent-cg-rel, consent-allow-*, consent-duration, consent-confirm-check.
+    // What the user sees: "Saving permission…", then the patient record with a clear Caregiver view banner.
+    function handleGrantCaregiverConsent(event) {
+      event.preventDefault();
+      var errEl = document.getElementById("consent-gate-error");
+      errEl.hidden = true;
 
-          // Index all included resources (Medication, Practitioner, Organization, Location, etc.)
-          results.slice(1).forEach(function (entry) {
-            indexResources(entry.included);
-            indexResources(entry.primary);
+      var cgName = document.getElementById("consent-cg-name").value.trim() || "Caregiver";
+      var relSelect = document.getElementById("consent-cg-rel");
+      var relOpt = relSelect.options[relSelect.selectedIndex];
+      var relCode = relSelect.value;
+      var relLabel = relOpt ? relOpt.textContent : "Family member";
+
+      var allowMeds = document.getElementById("consent-allow-meds").checked;
+      var allowLabs = document.getElementById("consent-allow-labs").checked;
+      var allowVisits = document.getElementById("consent-allow-visits").checked;
+      var confirmed = document.getElementById("consent-confirm-check").checked;
+      var days = Number(document.getElementById("consent-duration").value) || 30;
+
+      if (!allowMeds && !allowLabs && !allowVisits) {
+        errEl.textContent = "Please choose at least one type of information to view, or click Cancel and sign out.";
+        errEl.hidden = false;
+        return;
+      }
+
+      if (!confirmed) {
+        errEl.textContent = "Please check the box confirming you have the patient's permission.";
+        errEl.hidden = false;
+        return;
+      }
+
+      var caregiverInfo = { name: cgName, relationshipCode: relCode, relationshipLabel: relLabel };
+      appState.caregiverInfo = caregiverInfo;
+
+      var startDate = new Date();
+      var endDate = new Date(startDate.getTime() + days * 86400000);
+      var period = { start: startDate.toISOString(), end: endDate.toISOString() };
+      var allowedFlags = { medications: allowMeds, labs: allowLabs, visits: allowVisits };
+
+      var agreeBtn = document.getElementById("consent-agree-btn");
+      var cancelBtn = document.getElementById("consent-cancel-btn");
+      agreeBtn.disabled = true;
+      cancelBtn.disabled = true;
+      agreeBtn.textContent = "Saving permission…";
+
+      var relatedPersonResource = buildRelatedPersonResource(appState.patientId, caregiverInfo, period);
+
+      createCaregiverConsentRecords(relatedPersonResource, period, allowedFlags)
+        .then(function (result) {
+          appState.activeRelatedPersonResource = result.relatedPerson;
+          appState.activeConsentResource = result.consent;
+          saveActiveSessionConsent({
+            patientId: appState.patientId,
+            caregiverInfo: caregiverInfo,
+            relatedPerson: result.relatedPerson,
+            consent: result.consent,
+            fallbackNote: result.fallbackNote
           });
+          logSessionAudit("CONSENT", result.fallbackNote ? "Session-only caregiver consent recorded" : "Created RelatedPerson & active Consent");
+          document.getElementById("caregiver-consent-gate").hidden = true;
+          return loadClinicalData(appState.client, result.fallbackNote);
+        })
+        .catch(function (error) {
+          errEl.textContent = "Could not open record: " + ((error && error.message) || String(error));
+          errEl.hidden = false;
+        })
+        .then(function () {
+          agreeBtn.disabled = false;
+          cancelBtn.disabled = false;
+          agreeBtn.textContent = "I agree — open record";
+        });
+    }
 
-          // Resolve remaining referenced Practitioners, PractitionerRoles, Organizations, Locations, and Medications.
-          return resolveMissingReferences(client).then(function () {
-            appState.consentFilter = evaluateConsents(appState.consents);
-            renderConsentBanner();
-            renderSafetyBanner();
-            renderEncounterSelector();
-            renderAppointments();
-            renderKeyResults(obsOutcome);
-            applyViewForEncounter("all", false);
-            renderSummarySections();
-            renderCaregiverSection();
-            document.getElementById("share").disabled = false;
-            updateVisitBriefRadioState();
+    // Posts RelatedPerson and Consent resources to the FHIR server; falls back gracefully
+    // to in-session consent enforcement if the connected server does not accept writes.
+    // Requests: POST RelatedPerson, then POST Consent.
+    // Reads: client.create and patientId.
+    // What the user sees: saved Consent in the Privacy panel (or a clear note explaining session-only enforcement).
+    function createCaregiverConsentRecords(relatedPersonResource, period, allowedFlags) {
+      if (!appState.client || typeof appState.client.create !== "function") {
+        var localOnlyConsent = buildConsentResource(appState.patientId, null, period, allowedFlags);
+        return Promise.resolve({
+          relatedPerson: relatedPersonResource,
+          consent: localOnlyConsent,
+          fallbackNote: "This session could not write consent directly to the server, so your permission choices are enforced in this browser session."
+        });
+      }
 
-            logSessionAudit("SEARCH", "Patient clinical & summary resources loaded");
-            renderSessionAuditList();
+      return appState.client.create(relatedPersonResource)
+        .then(function (savedRp) {
+          var rpRef = savedRp && savedRp.id ? "RelatedPerson/" + savedRp.id : null;
+          var consentResource = buildConsentResource(appState.patientId, rpRef, period, allowedFlags);
+          return appState.client.create(consentResource).then(function (savedConsent) {
+            return { relatedPerson: savedRp, consent: savedConsent, fallbackNote: "" };
           });
+        })
+        .catch(function (error) {
+          var fallbackConsent = buildConsentResource(appState.patientId, null, period, allowedFlags);
+          var detail = error && error.message ? " (" + error.message + ")" : "";
+          return {
+            relatedPerson: relatedPersonResource,
+            consent: fallbackConsent,
+            fallbackNote: "The server did not save the caregiver consent record remotely" + detail + ". Your chosen permission limits are still enforced for this browser session."
+          };
+        });
+    }
+
+    // Builds a FHIR R4 RelatedPerson resource linking the caregiver to the selected patient.
+    function buildRelatedPersonResource(patientId, caregiverInfo, period) {
+      var nameParts = String((caregiverInfo && caregiverInfo.name) || "Caregiver").trim().split(/\s+/).filter(Boolean);
+      var family = nameParts.length > 1 ? nameParts.pop() : "";
+      var given = nameParts.length ? nameParts : ["Caregiver"];
+      var humanName = { text: (caregiverInfo && caregiverInfo.name) || "Caregiver", given: given };
+      if (family) humanName.family = family;
+
+      return {
+        resourceType: "RelatedPerson",
+        active: true,
+        patient: { reference: "Patient/" + patientId },
+        relationship: [{
+          coding: [{
+            system: V3_ROLE_SYSTEM,
+            code: (caregiverInfo && caregiverInfo.relationshipCode) || "FAMMEMB",
+            display: (caregiverInfo && caregiverInfo.relationshipLabel) || "Family member"
+          }],
+          text: (caregiverInfo && caregiverInfo.relationshipLabel) || "Family member"
+        }],
+        name: [humanName],
+        period: period
+      };
+    }
+
+    // Builds a FHIR R4 Consent resource encoding the permitted resource categories and dates.
+    function buildConsentResource(patientId, relatedPersonRef, period, allowedFlags) {
+      var permittedClasses = [];
+      if (allowedFlags.medications) {
+        ["MedicationRequest", "MedicationDispense", "MedicationStatement", "Medication"].forEach(function (t) {
+          permittedClasses.push({ system: FHIR_RESOURCE_TYPES_SYSTEM, code: t, display: t });
+        });
+      }
+      if (allowedFlags.labs) {
+        ["Observation", "DiagnosticReport"].forEach(function (t) {
+          permittedClasses.push({ system: FHIR_RESOURCE_TYPES_SYSTEM, code: t, display: t });
+        });
+      }
+      if (allowedFlags.visits) {
+        ["Encounter", "Appointment", "Condition", "AllergyIntolerance", "Immunization", "DocumentReference"].forEach(function (t) {
+          permittedClasses.push({ system: FHIR_RESOURCE_TYPES_SYSTEM, code: t, display: t });
+        });
+      }
+
+      var consent = {
+        resourceType: "Consent",
+        status: "active",
+        scope: {
+          coding: [{
+            system: "http://terminology.hl7.org/CodeSystem/consentscope",
+            code: "patient-privacy",
+            display: "Privacy Consent"
+          }],
+          text: "Caregiver access permission"
+        },
+        category: [{
+          coding: [{
+            system: LOINC_SYSTEM,
+            code: "59284-0",
+            display: "Consent Document"
+          }],
+          text: "Caregiver record access"
+        }],
+        patient: { reference: "Patient/" + patientId },
+        dateTime: new Date().toISOString(),
+        provision: {
+          type: "permit",
+          period: period,
+          class: permittedClasses
+        }
+      };
+
+      if (relatedPersonRef) {
+        consent.performer = [{ reference: relatedPersonRef }];
+        consent.provision.actor = [{
+          role: {
+            coding: [{
+              system: "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+              code: "CST",
+              display: "Custodian / Caregiver"
+            }]
+          },
+          reference: { reference: relatedPersonRef }
+        }];
+      }
+
+      return consent;
+    }
+
+    // Marks the active caregiver Consent inactive on the server (if saved) and signs out cleanly.
+    function handleRevokeCaregiverConsent() {
+      stopSpeaking();
+      var btn = document.getElementById("revoke-consent-btn");
+      btn.disabled = true;
+      btn.textContent = "Ending permission…";
+
+      var revokePromise = Promise.resolve();
+      if (appState.client && typeof appState.client.update === "function" && appState.activeConsentResource && appState.activeConsentResource.id) {
+        var inactive = JSON.parse(JSON.stringify(appState.activeConsentResource));
+        inactive.status = "inactive";
+        revokePromise = appState.client.update(inactive).catch(function () { return null; });
+      }
+
+      revokePromise.then(function () {
+        sessionStorage.clear();
+        appState.sessionAudit = [];
+        location.href = "./";
+      });
+    }
+
+    function readActiveSessionConsent() {
+      try {
+        var raw = sessionStorage.getItem(ACTIVE_CONSENT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveActiveSessionConsent(record) {
+      try {
+        sessionStorage.setItem(ACTIVE_CONSENT_KEY, JSON.stringify(record));
+      } catch (e) {}
+    }
+
+    // Loads all core clinical and supporting FHIR resources and populates the record view.
+    // Requests: Encounter, Appointment, Medication*, Observation, DiagnosticReport, Condition,
+    // AllergyIntolerance, Immunization, DocumentReference, RelatedPerson, Consent, Provenance, AuditEvent.
+    // Reads: appState.patientId and active caregiver consent state.
+    // What the user sees: identity, quick overview tiles, visits, meds, labs, IPS, and privacy details.
+    function loadClinicalData(client, caregiverFallbackNote) {
+      document.getElementById("record").hidden = false;
+      document.getElementById("results-loading").hidden = false;
+      document.getElementById("meds-loading").hidden = false;
+      document.getElementById("summary-loading").hidden = false;
+
+      var printBtn = document.getElementById("print-btn");
+      if (printBtn) printBtn.hidden = false;
+      var speakBtn = document.getElementById("speak-btn");
+      if (speakBtn && typeof window !== "undefined" && window.speechSynthesis) speakBtn.hidden = false;
+
+      var cgBanner = document.getElementById("caregiver-mode-banner");
+      var cgNote = document.getElementById("caregiver-save-note");
+      if (appState.role === "caregiver") {
+        var cgLabel = (appState.caregiverInfo && appState.caregiverInfo.name) || "Caregiver";
+        var relLabel = (appState.caregiverInfo && appState.caregiverInfo.relationshipLabel) || "Caregiver";
+        document.getElementById("caregiver-mode-text").textContent =
+          "Caregiver view: " + cgLabel + " helping " + formatName(appState.patient) + " (" + relLabel + ").";
+        cgBanner.hidden = false;
+        if (caregiverFallbackNote) {
+          cgNote.textContent = caregiverFallbackNote;
+          cgNote.hidden = false;
+        } else {
+          cgNote.hidden = true;
+        }
+      } else {
+        cgBanner.hidden = true;
+        cgNote.hidden = true;
+      }
+
+      renderPatientIdentity(appState.patient);
+      renderCapabilitySummary();
+
+      var pid = encodeURIComponent(appState.patientId);
+
+      var obsTargetedPromise = isSupported("Observation")
+        ? fetchKeyObservations(client, appState.patientId).then(
+            function (bundle) { return { ok: true, bundle: bundle }; },
+            function (error) { return { ok: false, error: error }; }
+          )
+        : Promise.resolve({ ok: true, bundle: { entry: [] } });
+
+      return Promise.all([
+        obsTargetedPromise,
+        safeSearch(client, "Encounter", "Encounter?patient=" + pid + "&_sort=-date&_count=25&_include=Encounter:service-provider&_include=Encounter:participant&_include=Encounter:location"),
+        safeSearch(client, "Appointment", "Appointment?patient=" + pid + "&_sort=-date&_count=15"),
+        safeSearch(client, "MedicationRequest", "MedicationRequest?patient=" + pid + "&_include=MedicationRequest:medication&_sort=-authoredon&_count=30"),
+        safeSearch(client, "MedicationDispense", "MedicationDispense?patient=" + pid + "&_count=30"),
+        safeSearch(client, "MedicationStatement", "MedicationStatement?patient=" + pid + "&_count=30"),
+        safeSearch(client, "Observation", "Observation?patient=" + pid + "&category=laboratory&_sort=-date&_count=40"),
+        safeSearch(client, "DiagnosticReport", "DiagnosticReport?patient=" + pid + "&_sort=-date&_count=20"),
+        safeSearch(client, "Condition", "Condition?patient=" + pid + "&_count=30"),
+        safeSearch(client, "AllergyIntolerance", "AllergyIntolerance?patient=" + pid + "&_count=30"),
+        safeSearch(client, "Immunization", "Immunization?patient=" + pid + "&_count=30"),
+        safeSearch(client, "DocumentReference", "DocumentReference?patient=" + pid + "&_sort=-date&_count=20"),
+        safeSearch(client, "RelatedPerson", "RelatedPerson?patient=" + pid + "&_count=15"),
+        safeSearch(client, "Consent", "Consent?patient=" + pid + "&_count=15"),
+        safeSearch(client, "Provenance", "Provenance?patient=" + pid + "&_count=20"),
+        safeSearch(client, "AuditEvent", "AuditEvent?patient=" + pid + "&_count=20")
+      ]).then(function (results) {
+        var obsOutcome = results[0];
+        appState.targetedObservations = obsOutcome.ok ? extractResources(obsOutcome.bundle, "Observation") : [];
+        appState.encounters = results[1].primary;
+        appState.appointments = results[2].primary;
+        appState.medicationRequests = results[3].primary;
+        appState.medicationDispenses = results[4].primary;
+        appState.medicationStatements = results[5].primary;
+        appState.allLabObservations = results[6].primary;
+        appState.diagnosticReports = results[7].primary;
+        appState.conditions = results[8].primary;
+        appState.allergies = results[9].primary;
+        appState.immunizations = results[10].primary;
+        appState.documents = results[11].primary;
+        appState.relatedPersons = results[12].primary;
+        appState.consents = results[13].primary;
+        appState.provenances = results[14].primary;
+        appState.auditEvents = results[15].primary;
+
+        if (appState.activeRelatedPersonResource) {
+          var rpExists = appState.relatedPersons.some(function (rp) {
+            return appState.activeRelatedPersonResource.id && rp.id === appState.activeRelatedPersonResource.id;
+          });
+          if (!rpExists) appState.relatedPersons.unshift(appState.activeRelatedPersonResource);
+        }
+
+        if (appState.activeConsentResource) {
+          var cExists = appState.consents.some(function (c) {
+            return appState.activeConsentResource.id && c.id === appState.activeConsentResource.id;
+          });
+          if (!cExists) appState.consents.unshift(appState.activeConsentResource);
+        }
+
+        results.slice(1).forEach(function (entry) {
+          indexResources(entry.included);
+          indexResources(entry.primary);
+        });
+
+        return resolveMissingReferences(client).then(function () {
+          appState.consentFilter = evaluateConsents(appState.consents);
+          renderConsentBanner();
+          renderSafetyBanner();
+          renderEncounterSelector();
+          renderAppointments();
+          renderKeyResults(obsOutcome);
+          applyViewForEncounter("all", false);
+          renderSummarySections();
+          renderAtAGlance();
+          renderCaregiverSection();
+          document.getElementById("share").disabled = false;
+          updateVisitBriefRadioState();
+
+          logSessionAudit("SEARCH", "Patient clinical & summary resources loaded");
+          renderSessionAuditList();
         });
       });
+    }
+
+    // Finds the most relevant upcoming/recent appointment for the At-a-glance tile and speech readout.
+    function findNextAppointment() {
+      if (!appState.appointments || !appState.appointments.length) return null;
+      var booked = appState.appointments.filter(function (a) { return a.status === "booked" || a.status === "checked-in" || a.status === "arrived"; });
+      return booked[0] || appState.appointments[0];
+    }
+
+    // Populates the three plain-language At-a-glance summary cards near the top of the page.
+    function renderAtAGlance() {
+      var apptEl = document.getElementById("glance-appointment");
+      var medsEl = document.getElementById("glance-meds");
+      var allergyEl = document.getElementById("glance-allergies");
+
+      if (!isCategoryAllowed("visits")) {
+        apptEl.textContent = "Hidden by permission";
+        allergyEl.textContent = "Hidden by permission";
+      } else {
+        var next = findNextAppointment();
+        apptEl.textContent = next ? (formatDisplayDate(next.start) || "Scheduled") : "None scheduled";
+        allergyEl.textContent = appState.allergies.length
+          ? appState.allergies.length + (appState.allergies.length === 1 ? " recorded" : " recorded")
+          : "None recorded";
+      }
+
+      if (!isCategoryAllowed("medications")) {
+        medsEl.textContent = "Hidden by permission";
+      } else {
+        var totalMeds = appState.medicationRequests.length + appState.medicationStatements.length;
+        medsEl.textContent = totalMeds + (totalMeds === 1 ? " medicine" : " medicines");
+      }
     }
 
     // Executes a FHIR search if the resource type is advertised in CapabilityStatement,
@@ -1586,7 +2473,15 @@
         renderLabObservations(appState.viewData.labObservations);
       }
 
-      renderDocuments(appState.viewData.documents);
+      var visitsAllowed = isCategoryAllowed("visits");
+      document.getElementById("notes-restricted").hidden = visitsAllowed;
+      document.getElementById("documents-list").hidden = !visitsAllowed;
+      if (visitsAllowed) {
+        renderDocuments(appState.viewData.documents);
+      }
+
+      document.getElementById("appointments-restricted").hidden = visitsAllowed;
+      document.getElementById("appointments-body").hidden = !visitsAllowed;
     }
 
     // Displays Patient identity including preferred language and masked health card/MRN.
@@ -1613,11 +2508,19 @@
       var badge = document.getElementById("safety-badge");
       var text = document.getElementById("safety-text");
 
+      if (!isCategoryAllowed("visits")) {
+        banner.className = "safety-banner";
+        badge.className = "badge";
+        badge.textContent = "Allergies hidden";
+        text.textContent = "Allergies and health history are hidden based on active permission rules.";
+        return;
+      }
+
       if (!appState.allergies.length) {
         banner.className = "safety-banner";
         badge.className = "badge badge-ok";
         badge.textContent = "No allergies recorded";
-        text.textContent = "No active AllergyIntolerance records were returned by this sandbox.";
+        text.textContent = "No allergy records are on file in this sandbox.";
         return;
       }
 
@@ -1625,7 +2528,7 @@
       banner.className = "safety-banner has-allergies";
       badge.className = "badge badge-warn";
       badge.textContent = appState.allergies.length + (appState.allergies.length === 1 ? " allergy recorded" : " allergies recorded");
-      text.textContent = "Safety context: " + names.join(", ") + (appState.allergies.length > 3 ? ", and more below." : ".");
+      text.textContent = "Safety note: " + names.join(", ") + (appState.allergies.length > 3 ? ", and more below." : ".");
     }
 
     // Populates the Visit / Encounter dropdown selector.
@@ -1841,6 +2744,13 @@
         buildSingleResultRow("LDL", obs, CODES.ldl)
       ];
 
+      var measureHints = {
+        "Height": "Body height",
+        "Blood pressure": "Top (systolic) / bottom (diastolic)",
+        "HDL": "Helpful (“good”) cholesterol",
+        "LDL": "Cholesterol to keep lower"
+      };
+
       var tbody = document.getElementById("results-body");
       tbody.textContent = "";
       rows.forEach(function (row) {
@@ -1848,6 +2758,12 @@
         var th = document.createElement("th");
         th.setAttribute("scope", "row");
         th.textContent = row.label;
+        if (measureHints[row.label]) {
+          var hint = document.createElement("span");
+          hint.className = "small-note";
+          hint.textContent = measureHints[row.label];
+          th.appendChild(hint);
+        }
         tr.appendChild(th);
 
         var tdVal = document.createElement("td");
@@ -2012,41 +2928,49 @@
     // What the user sees: clear IPS sections preserved from the baseline app.
     function renderSummarySections() {
       document.getElementById("summary-loading").hidden = true;
-      document.getElementById("summary-content").hidden = false;
+      var visitsAllowed = isCategoryAllowed("visits");
+      document.getElementById("visits-restricted").hidden = visitsAllowed;
+      document.getElementById("summary-content").hidden = !visitsAllowed && !isCategoryAllowed("medications");
 
-      fillSummaryList("problems", appState.conditions, function (item) {
-        var status = codeText(item.clinicalStatus);
-        var onset = formatDisplayDate(item.onsetDateTime);
-        return (codeText(item.code) || "Condition")
-          + (status ? " — " + formatStatusLabel(status) : "")
-          + (onset ? " (onset " + onset + ")" : "");
-      });
+      if (visitsAllowed) {
+        fillSummaryList("problems", appState.conditions, function (item) {
+          var status = codeText(item.clinicalStatus);
+          var onset = formatDisplayDate(item.onsetDateTime);
+          return (codeText(item.code) || "Condition")
+            + (status ? " — " + formatStatusLabel(status) : "")
+            + (onset ? " (onset " + onset + ")" : "");
+        });
 
-      fillSummaryList("allergies", appState.allergies, function (item) {
-        var parts = [codeText(item.code) || "Allergy"];
-        var status = codeText(item.clinicalStatus);
-        if (status) parts.push("Status: " + formatStatusLabel(status));
-        var reaction = (item.reaction || []).map(function (r) {
-          var man = (r.manifestation || []).map(codeText).filter(Boolean).join(", ");
-          var sev = r.severity ? " (" + formatStatusLabel(r.severity) + ")" : "";
-          return man ? man + sev : "";
-        }).filter(Boolean).join("; ");
-        if (reaction) parts.push("Reaction: " + reaction);
-        return parts.join(" · ");
-      });
+        fillSummaryList("allergies", appState.allergies, function (item) {
+          var parts = [codeText(item.code) || "Allergy"];
+          var status = codeText(item.clinicalStatus);
+          if (status) parts.push("Status: " + formatStatusLabel(status));
+          var reaction = (item.reaction || []).map(function (r) {
+            var man = (r.manifestation || []).map(codeText).filter(Boolean).join(", ");
+            var sev = r.severity ? " (" + formatStatusLabel(r.severity) + ")" : "";
+            return man ? man + sev : "";
+          }).filter(Boolean).join("; ");
+          if (reaction) parts.push("Reaction: " + reaction);
+          return parts.join(" · ");
+        });
+
+        fillSummaryList("immunizations", appState.immunizations, function (item) {
+          var dateStr = formatDisplayDate(item.occurrenceDateTime);
+          return (codeText(item.vaccineCode) || "Immunization") + (dateStr ? " (" + dateStr + ")" : "");
+        });
+      } else {
+        fillSummaryList("problems", [], function () { return ""; }, "Hidden by permission rules");
+        fillSummaryList("allergies", [], function () { return ""; }, "Hidden by permission rules");
+        fillSummaryList("immunizations", [], function () { return ""; }, "Hidden by permission rules");
+      }
 
       if (isCategoryAllowed("medications")) {
         fillSummaryList("medications", appState.medicationRequests, function (item) {
           return medicationName(item, resolveResource(item.medicationReference));
         });
       } else {
-        fillSummaryList("medications", [], function () { return ""; }, "Hidden by Consent preferences");
+        fillSummaryList("medications", [], function () { return ""; }, "Hidden by permission rules");
       }
-
-      fillSummaryList("immunizations", appState.immunizations, function (item) {
-        var dateStr = formatDisplayDate(item.occurrenceDateTime);
-        return (codeText(item.vaccineCode) || "Immunization") + (dateStr ? " (" + dateStr + ")" : "");
-      });
     }
 
     // Renders visit summaries and discharge notes (DocumentReference) with safe http(s) links only.
@@ -2236,33 +3160,42 @@
     // What the user sees: sections outside permitted Consent provisions are hidden automatically.
     function evaluateConsents(consents) {
       var active = (consents || []).filter(function (c) { return c && c.status === "active"; });
-      if (!active.length) return { active: false, restrict: false, allowed: {}, summary: "" };
+      if (!active.length) return { active: false, restrict: false, allowed: { medications: true, labs: true, visits: true }, summary: "" };
 
       var restrict = false;
-      var allowed = { medications: true, labs: true };
+      var allowed = { medications: true, labs: true, visits: true };
+      var visitKeywords = ["encounter", "appointment", "condition", "allergy", "immunization", "document"];
+
       active.forEach(function (c) {
         var provision = c.provision;
         if (!provision || !Array.isArray(provision.class) || !provision.class.length) return;
         var codes = provision.class.map(function (cl) { return String(cl.code || "").toLowerCase(); });
+        var hasMed = codes.some(function (k) { return k.indexOf("med") !== -1; });
+        var hasLab = codes.some(function (k) { return k.indexOf("obs") !== -1 || k.indexOf("diag") !== -1 || k.indexOf("lab") !== -1; });
+        var hasVisit = codes.some(function (k) { return visitKeywords.some(function (w) { return k.indexOf(w) !== -1; }); });
+
         if (provision.type === "deny") {
           restrict = true;
-          if (codes.some(function (k) { return k.indexOf("med") !== -1; })) allowed.medications = false;
-          if (codes.some(function (k) { return k.indexOf("obs") !== -1 || k.indexOf("diag") !== -1 || k.indexOf("lab") !== -1; })) allowed.labs = false;
+          if (hasMed) allowed.medications = false;
+          if (hasLab) allowed.labs = false;
+          if (hasVisit) allowed.visits = false;
         } else if (provision.type === "permit") {
           restrict = true;
-          allowed.medications = codes.some(function (k) { return k.indexOf("med") !== -1; });
-          allowed.labs = codes.some(function (k) { return k.indexOf("obs") !== -1 || k.indexOf("diag") !== -1 || k.indexOf("lab") !== -1; });
+          allowed.medications = allowed.medications && hasMed;
+          allowed.labs = allowed.labs && hasLab;
+          allowed.visits = allowed.visits && hasVisit;
         }
       });
 
       var hidden = [];
-      if (!allowed.medications) hidden.push("medications");
-      if (!allowed.labs) hidden.push("lab results");
+      if (!allowed.medications) hidden.push("medicines");
+      if (!allowed.labs) hidden.push("lab tests");
+      if (!allowed.visits) hidden.push("visits & health history");
       return {
         active: true,
         restrict: restrict && hidden.length > 0,
         allowed: allowed,
-        summary: hidden.length ? "Active Consent preferences limit this view. Hidden categories: " + hidden.join(", ") + "." : ""
+        summary: hidden.length ? "Active permission rules limit this view. Hidden sections: " + hidden.join(", ") + "." : ""
       };
     }
 
@@ -2371,11 +3304,12 @@
     // Reads: appState resources.
     // What the user sees: used inside the encrypted SMART Health Link.
     function buildIpsBundle() {
+      var visitsOk = isCategoryAllowed("visits");
       var patientEntry = bundleEntry(appState.patient);
-      var problems = appState.conditions.map(bundleEntry);
-      var allergies = appState.allergies.map(bundleEntry);
+      var problems = visitsOk ? appState.conditions.map(bundleEntry) : [];
+      var allergies = visitsOk ? appState.allergies.map(bundleEntry) : [];
       var medications = isCategoryAllowed("medications") ? appState.medicationRequests.map(bundleEntry) : [];
-      var immunizations = appState.immunizations.map(bundleEntry);
+      var immunizations = visitsOk ? appState.immunizations.map(bundleEntry) : [];
       var mergedObs = mergeObservations(appState.targetedObservations, appState.allLabObservations);
       var results = isCategoryAllowed("labs") ? mergedObs.map(bundleEntry) : [];
       var entries = [patientEntry].concat(problems, allergies, medications, immunizations, results);
@@ -2405,13 +3339,14 @@
     // Reads: selected Encounter plus its linked medications, lab observations, conditions, and allergies.
     // What the user sees: a concise visit brief packaged for a clinician via SMART Health Link.
     function buildVisitBriefBundle() {
+      var visitsOk = isCategoryAllowed("visits");
       var enc = appState.encounters.find(function (e) { return e.id === appState.selectedEncounterId; });
       var patientEntry = bundleEntry(appState.patient);
-      var encEntries = enc ? [bundleEntry(enc)] : [];
+      var encEntries = (visitsOk && enc) ? [bundleEntry(enc)] : [];
       var meds = isCategoryAllowed("medications") ? appState.viewData.medicationRequests.map(bundleEntry) : [];
       var labs = isCategoryAllowed("labs") ? appState.viewData.labObservations.map(bundleEntry) : [];
-      var conds = appState.conditions.map(bundleEntry);
-      var allergies = appState.allergies.map(bundleEntry);
+      var conds = visitsOk ? appState.conditions.map(bundleEntry) : [];
+      var allergies = visitsOk ? appState.allergies.map(bundleEntry) : [];
       var entries = [patientEntry].concat(encEntries, meds, labs, conds, allergies);
 
       var composition = {

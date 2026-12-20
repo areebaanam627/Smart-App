@@ -3,76 +3,344 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
+  <title>Sign in | SMART Patient &amp; Caregiver App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #eff4f7;
+      --border: #d0dce5;
+      --border-strong: #7b93a6;
+      --text: #15202b;
+      --text-muted: #425465;
+      --accent: #0e5a72;
+      --accent-hover: #094153;
+      --error-bg: #fdf1f1;
+      --error-border: #a63232;
+      --error-text: #731a1a;
+      --radius: 0.75rem;
+      --radius-sm: 0.5rem;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    main {
+      max-width: 34rem;
+      margin: 2.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(21, 32, 43, 0.07);
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.6rem;
+      line-height: 1.25;
+    }
+
+    p { margin: 0 0 1rem; }
+    p:last-child { margin-bottom: 0; }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    select,
+    input[type="text"] {
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.55rem 0.75rem;
+      font: inherit;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .caregiver-box {
+      padding: 1rem;
+      margin: 0.75rem 0 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface-subtle);
+    }
+
+    .steps {
+      margin: 0 0 1.25rem;
+      padding-left: 1.35rem;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .steps li { margin-bottom: 0.25rem; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: 0.65rem 1.25rem;
+      font: inherit;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .button-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      flex: 1 1 12rem;
+    }
+
+    .button-primary:hover { background-color: var(--accent-hover); }
+
+    .button-secondary {
+      background-color: var(--surface);
+      color: var(--accent);
+      border-color: var(--border-strong);
+    }
+
+    .button-secondary:hover { background-color: var(--surface-subtle); }
+
+    a:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .error {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--error-border);
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
   <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+    <div class="card">
+      <h1 id="page-title">Sign in</h1>
+      <p id="page-message" class="muted">Choose whether you are looking at your own health record or helping someone else as a caregiver.</p>
+
+      <div id="role-chooser">
+        <ol class="steps">
+          <li>Choose Patient or Caregiver below.</li>
+          <li>Sign in on the next screen and pick the patient.</li>
+          <li>Caregivers review and approve permission before viewing records.</li>
+        </ol>
+
+        <form id="launch-form">
+          <div class="field">
+            <label for="launch-role">Who is signing in?</label>
+            <select id="launch-role">
+              <option value="patient">Patient — looking at my own record</option>
+              <option value="caregiver">Caregiver — helping someone else</option>
+            </select>
+          </div>
+
+          <div id="caregiver-fields" class="caregiver-box" hidden>
+            <div class="field">
+              <label for="caregiver-name">Your name (optional)</label>
+              <input id="caregiver-name" type="text" autocomplete="name" placeholder="Example: Alex Patel">
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="caregiver-relationship">How are you connected to the patient?</label>
+              <select id="caregiver-relationship">
+                <option value="FAMMEMB">Family member</option>
+                <option value="SPS">Spouse or partner</option>
+                <option value="PRN">Parent</option>
+                <option value="CHILD">Adult child</option>
+                <option value="FRND">Friend</option>
+                <option value="GUARD">Legal guardian / Power of attorney</option>
+                <option value="OTH">Other caregiver</option>
+              </select>
+            </div>
+            <p class="muted" style="margin-top: 0.75rem; font-size: 0.9rem;">After you choose the patient, you will review a simple permission screen to create caregiver consent before seeing their records.</p>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="button button-primary">Continue to sign in</button>
+            <a href="./" class="button button-secondary">Back</a>
+          </div>
+        </form>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+    </div>
   </main>
+
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
-    var launchOptions = [
-      3, "", "", "AUTO",
-      0, 0, 0,
-      "", "", "", "", "", "", "",
-      0, 1, ""
+    var ROLE_KEY = "smart_launch_role";
+    var CAREGIVER_KEY = "smart_caregiver_info";
+
+    // Base read-only scopes preserved for both Patient and Caregiver sessions.
+    var BASE_SCOPES = [
+      "launch/patient openid fhirUser",
+      "patient/Patient.read",
+      "patient/Encounter.read",
+      "patient/Appointment.read",
+      "patient/MedicationRequest.read",
+      "patient/MedicationDispense.read",
+      "patient/MedicationStatement.read",
+      "patient/Medication.read",
+      "patient/Observation.read",
+      "patient/DiagnosticReport.read",
+      "patient/Condition.read",
+      "patient/AllergyIntolerance.read",
+      "patient/DocumentReference.read",
+      "patient/Immunization.read",
+      "patient/RelatedPerson.read",
+      "patient/Consent.read",
+      "patient/Practitioner.read",
+      "patient/PractitionerRole.read",
+      "patient/Organization.read",
+      "patient/Location.read",
+      "patient/Provenance.read",
+      "patient/AuditEvent.read"
     ];
 
-    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-      + "/fhir";
+    // Extra scopes requested ONLY when signing in as a caregiver so the app can
+    // record the RelatedPerson link and patient Consent directive in the sandbox.
+    var CAREGIVER_CONSENT_SCOPES = [
+      "patient/RelatedPerson.write",
+      "patient/Consent.write"
+    ];
 
-    var queryIss = new URLSearchParams(location.search).get("iss");
+    var params = new URLSearchParams(location.search);
+    var requestedRole = params.get("role");
+    var queryIss = params.get("iss");
 
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
-    FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
-      clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-      // Preserves all baseline IPS read scopes (Patient, AllergyIntolerance, Condition,
-      // MedicationRequest, Immunization, Observation) and adds the caregiver encounter-view
-      // core clinical and supporting read scopes (SMART v1 .read syntax; SMART v2 equivalents
-      // use .rs, e.g. patient/Encounter.rs).
-      scope: [
-        "launch/patient openid fhirUser",
-        "patient/Patient.read",
-        "patient/Encounter.read",
-        "patient/Appointment.read",
-        "patient/MedicationRequest.read",
-        "patient/MedicationDispense.read",
-        "patient/MedicationStatement.read",
-        "patient/Medication.read",
-        "patient/Observation.read",
-        "patient/DiagnosticReport.read",
-        "patient/Condition.read",
-        "patient/AllergyIntolerance.read",
-        "patient/DocumentReference.read",
-        "patient/Immunization.read",
-        "patient/RelatedPerson.read",
-        "patient/Consent.read",
-        "patient/Practitioner.read",
-        "patient/PractitionerRole.read",
-        "patient/Organization.read",
-        "patient/Location.read",
-        "patient/Provenance.read",
-        "patient/AuditEvent.read"
-      ].join(" "),
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
-      redirectUri: "index.html",
-      iss: queryIss || sandboxIss
-    }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
+    var roleSelect = document.getElementById("launch-role");
+    var caregiverFields = document.getElementById("caregiver-fields");
+
+    roleSelect.addEventListener("change", function () {
+      caregiverFields.hidden = roleSelect.value !== "caregiver";
     });
+
+    document.getElementById("launch-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var chosenRole = roleSelect.value === "caregiver" ? "caregiver" : "patient";
+      if (chosenRole === "caregiver") {
+        var relSelect = document.getElementById("caregiver-relationship");
+        var relOption = relSelect.options[relSelect.selectedIndex];
+        savePendingCaregiver({
+          name: document.getElementById("caregiver-name").value.trim(),
+          relationshipCode: relSelect.value,
+          relationshipLabel: relOption ? relOption.textContent : "Family member"
+        });
+      } else {
+        sessionStorage.removeItem(CAREGIVER_KEY);
+      }
+      startAuthorize(chosenRole);
+    });
+
+    // If index.html already collected the role choice (or the SMART Launcher started
+    // this page directly with ?iss=), go straight into OAuth sign-in without asking twice.
+    if (requestedRole === "patient" || requestedRole === "caregiver") {
+      startAuthorize(requestedRole);
+    } else if (queryIss && params.get("choose") !== "1") {
+      startAuthorize("patient");
+    }
+
+    // Saves caregiver details in sessionStorage only (never localStorage or the URL)
+    // so index.html can pre-fill the consent review screen after OAuth returns.
+    function savePendingCaregiver(info) {
+      try {
+        sessionStorage.setItem(CAREGIVER_KEY, JSON.stringify(info));
+      } catch (e) {
+        // Ignore storage restrictions; index.html will ask again on the consent screen.
+      }
+    }
+
+    // Redirects to the SMART Health IT R4 sandbox with the appropriate scopes for
+    // the selected role (patient uses read-only scopes; caregiver adds Consent/RelatedPerson write).
+    function startAuthorize(role) {
+      var isCaregiver = role === "caregiver";
+      try {
+        sessionStorage.setItem(ROLE_KEY, isCaregiver ? "caregiver" : "patient");
+      } catch (e) {}
+
+      document.getElementById("role-chooser").hidden = true;
+      document.getElementById("error").hidden = true;
+      document.getElementById("page-title").textContent = isCaregiver
+        ? "Starting caregiver sign-in…"
+        : "Starting patient sign-in…";
+      document.getElementById("page-message").textContent = isCaregiver
+        ? "Taking you to the SMART sandbox to choose the patient. You will review caregiver permission right after."
+        : "Taking you to the SMART sandbox. Sign in as the patient, then you will return to the record.";
+
+      var launchOptions = [
+        3, "", "", "AUTO",
+        0, 0, 0,
+        "", "", "", "", "", "", "",
+        0, 1, ""
+      ];
+
+      var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
+        + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
+        + "/fhir";
+
+      var scopes = isCaregiver
+        ? BASE_SCOPES.concat(CAREGIVER_CONSENT_SCOPES)
+        : BASE_SCOPES;
+
+      FHIR.oauth2.authorize({
+        clientId: "my_web_app",
+        scope: scopes.join(" "),
+        redirectUri: "index.html",
+        iss: queryIss || sandboxIss
+      }).catch(function (error) {
+        document.getElementById("page-title").textContent = "Could not start sign-in";
+        document.getElementById("page-message").textContent = "Please check your internet connection and try again.";
+        document.getElementById("role-chooser").hidden = false;
+        var errEl = document.getElementById("error");
+        errEl.textContent = (error && error.message) || String(error);
+        errEl.hidden = false;
+      });
+    }
   </script>
 </body>
 </html>
