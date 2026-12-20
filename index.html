@@ -17,9 +17,14 @@
       --text-muted: #4a5968;
       --accent: #0f5c73;
       --accent-hover: #0a4456;
+      --success-bg: #eef7f1;
+      --success-border: #2c7a4b;
+      --success-text: #1b4d2e;
       --error-bg: #fdf2f2;
       --error-border: #a63a3a;
       --error-text: #7a1c1c;
+      --danger: #9b2226;
+      --danger-hover: #7a1a1d;
       --radius: 0.75rem;
       --radius-sm: 0.5rem;
       --shadow: 0 1px 2px rgba(22, 32, 42, 0.06);
@@ -43,7 +48,7 @@
     }
 
     .page {
-      max-width: 44rem;
+      max-width: 48rem;
       margin: 0 auto;
       padding: 1.75rem 1rem 3rem;
     }
@@ -68,8 +73,14 @@
     }
 
     h2 {
-      margin: 0 0 0.75rem;
+      margin: 0;
       font-size: 1.2rem;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 0 0 0.75rem;
+      font-size: 1.05rem;
       line-height: 1.3;
     }
 
@@ -91,14 +102,16 @@
     }
 
     .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
       margin-bottom: 1rem;
     }
 
-    .section-header h2 {
-      margin-bottom: 0.25rem;
-    }
-
     .section-note {
+      margin: 0.2rem 0 0;
       font-size: 0.92rem;
       color: var(--text-muted);
     }
@@ -115,13 +128,25 @@
       align-items: center;
       justify-content: center;
       min-height: 2.75rem;
-      padding: 0.6rem 1.15rem;
+      padding: 0.55rem 1.05rem;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       font: inherit;
+      font-size: 0.95rem;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
+    }
+
+    .button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .button-sm {
+      min-height: 2.25rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.875rem;
     }
 
     .button-primary {
@@ -129,7 +154,7 @@
       color: #ffffff;
     }
 
-    .button-primary:hover {
+    .button-primary:hover:not(:disabled) {
       background-color: var(--accent-hover);
     }
 
@@ -139,14 +164,28 @@
       border-color: var(--border-strong);
     }
 
-    .button-secondary:hover {
+    .button-secondary:hover:not(:disabled) {
       background-color: var(--surface-subtle);
       color: var(--accent-hover);
       border-color: var(--accent);
     }
 
+    .button-danger {
+      background-color: var(--surface);
+      color: var(--danger);
+      border-color: var(--error-border);
+    }
+
+    .button-danger:hover:not(:disabled) {
+      background-color: var(--error-bg);
+      color: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
     a:focus-visible,
-    button:focus-visible {
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
@@ -155,12 +194,12 @@
       display: flex;
       align-items: flex-start;
       gap: 0.7rem;
-      padding: 0.9rem 1rem;
+      padding: 0.85rem 1rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background-color: var(--surface-subtle);
       color: var(--text);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
 
     .notice:last-child {
@@ -175,6 +214,12 @@
       background-color: var(--surface-subtle);
       border-color: var(--border-strong);
       color: var(--text);
+    }
+
+    .notice-success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
     }
 
     .notice-error {
@@ -227,6 +272,77 @@
       overflow-wrap: anywhere;
     }
 
+    .inline-form {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-subtle);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .form-field-full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      min-height: 2.65rem;
+      padding: 0.45rem 0.65rem;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .form-actions-spacer {
+      flex: 1 1 auto;
+    }
+
+    .confirm-delete {
+      margin-top: 0.85rem;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid var(--error-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--error-bg);
+      color: var(--error-text);
+    }
+
     .results-table {
       width: 100%;
       border-collapse: collapse;
@@ -238,8 +354,12 @@
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--text-muted);
-      padding: 0.6rem 0.75rem;
+      padding: 0.6rem 0.65rem;
       border-bottom: 2px solid var(--border);
+    }
+
+    .results-table thead th.col-action {
+      text-align: right;
     }
 
     .results-table tbody tr {
@@ -254,14 +374,19 @@
       text-align: left;
       font-weight: 600;
       color: var(--text);
-      padding: 0.9rem 0.75rem;
+      padding: 0.85rem 0.65rem;
       vertical-align: top;
     }
 
     .results-table tbody td {
-      padding: 0.9rem 0.75rem;
+      padding: 0.85rem 0.65rem;
       vertical-align: top;
       color: var(--text);
+    }
+
+    .results-table tbody td.cell-action {
+      text-align: right;
+      white-space: nowrap;
     }
 
     .result-value {
@@ -313,7 +438,7 @@
       border: 0;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .page {
         padding: 1.25rem 0.85rem 2.5rem;
       }
@@ -322,9 +447,19 @@
         padding: 1rem;
       }
 
-      .identity-grid {
+      .identity-grid,
+      .form-grid {
         grid-template-columns: 1fr;
         gap: 0.8rem;
+      }
+
+      .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .form-actions-spacer {
+        display: none;
       }
 
       .results-table thead {
@@ -381,6 +516,16 @@
         flex: 0 0 auto;
       }
 
+      .results-table tbody td.cell-action {
+        justify-content: flex-start;
+        padding-top: 0.55rem;
+        text-align: left;
+      }
+
+      .results-table tbody td.cell-action::before {
+        content: none;
+      }
+
       .results-table tbody td .result-cell-content {
         text-align: right;
       }
@@ -395,7 +540,7 @@
   <div class="page">
     <header class="page-header">
       <h1>Patient record</h1>
-      <p class="page-subtitle">Read-only view from the SMART Health IT sandbox</p>
+      <p class="page-subtitle">View and update your details and recent results in the SMART Health IT sandbox</p>
     </header>
 
     <main>
@@ -407,8 +552,8 @@
       <p id="error" class="notice notice-error" role="alert" hidden></p>
 
       <section id="signed-out" class="card" aria-labelledby="signed-out-heading">
-        <h2 id="signed-out-heading">Sign in to view your record</h2>
-        <p>Sign in as a sandbox patient to review your patient identity and recent height, blood pressure, HDL, and LDL results.</p>
+        <h2 id="signed-out-heading">Sign in to view and manage your record</h2>
+        <p>Sign in as a sandbox patient to review and update your patient identity and recent height, blood pressure, HDL, and LDL results.</p>
         <nav class="action-group" aria-label="App links">
           <a class="button button-primary" href="./launch.html">Sign in</a>
           <a class="button button-secondary" href="./health.html">Health check</a>
@@ -417,8 +562,18 @@
 
       <div id="record" hidden>
         <section class="card" aria-labelledby="identity-heading">
-          <h2 id="identity-heading">Patient identity</h2>
-          <dl class="identity-grid">
+          <div class="section-header">
+            <div>
+              <h2 id="identity-heading">Patient identity</h2>
+              <p class="section-note">Personal details stored in your sandbox Patient record.</p>
+            </div>
+            <button type="button" id="edit-patient-btn" class="button button-secondary button-sm">Edit details</button>
+          </div>
+
+          <p id="patient-status" class="notice notice-success" role="status" aria-live="polite" hidden></p>
+          <p id="patient-error" class="notice notice-error" role="alert" hidden></p>
+
+          <dl id="identity-view" class="identity-grid">
             <div class="identity-item">
               <dt>Name</dt>
               <dd id="patient-name">Not recorded</dd>
@@ -436,13 +591,51 @@
               <dd id="patient-age">Not recorded</dd>
             </div>
           </dl>
+
+          <form id="patient-form" class="inline-form" novalidate hidden>
+            <h3>Edit patient details</h3>
+            <p id="patient-form-error" class="notice notice-error" role="alert" hidden></p>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="input-given">First / given name(s)</label>
+                <input id="input-given" type="text" autocomplete="given-name" placeholder="e.g. Jordan Lee">
+              </div>
+              <div class="form-field">
+                <label for="input-family">Last / family name</label>
+                <input id="input-family" type="text" autocomplete="family-name" placeholder="e.g. Rivera">
+              </div>
+              <div class="form-field">
+                <label for="input-gender">Gender</label>
+                <select id="input-gender">
+                  <option value="">Not recorded</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                  <option value="other">Other</option>
+                  <option value="unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="input-birth-date">Birth date</label>
+                <input id="input-birth-date" type="date">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="save-patient-btn" class="button button-primary">Save changes</button>
+              <button type="button" id="cancel-patient-btn" class="button button-secondary">Cancel</button>
+            </div>
+          </form>
         </section>
 
         <section class="card" aria-labelledby="results-heading">
           <div class="section-header">
-            <h2 id="results-heading">Recent results</h2>
-            <p class="section-note">Most recent recorded result for each measure.</p>
+            <div>
+              <h2 id="results-heading">Recent results</h2>
+              <p class="section-note">Most recent recorded result for each measure. Add a new reading or update an existing one.</p>
+            </div>
+            <button type="button" id="add-result-btn" class="button button-primary button-sm">Add result</button>
           </div>
+
+          <p id="results-status" class="notice notice-success" role="status" aria-live="polite" hidden></p>
 
           <div id="results-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
             <span class="spinner" aria-hidden="true"></span>
@@ -452,20 +645,78 @@
           <p id="results-error" class="notice notice-error" role="alert" hidden></p>
 
           <p id="results-empty" class="notice notice-empty" role="status" hidden>
-            This sandbox patient has no matching observations.
+            This sandbox patient has no matching observations. Use "Add result" to record one.
           </p>
 
-          <table id="results-table" class="results-table">
+          <table id="results-table" class="results-table" hidden>
             <caption class="sr-only">Recent height, blood pressure, HDL, and LDL results</caption>
             <thead>
               <tr>
                 <th scope="col">Measure</th>
                 <th scope="col">Result</th>
                 <th scope="col">Date</th>
+                <th scope="col" class="col-action">Action</th>
               </tr>
             </thead>
             <tbody id="results-body"></tbody>
           </table>
+
+          <form id="observation-form" class="inline-form" novalidate hidden>
+            <h3 id="observation-form-title">Add result</h3>
+            <p id="observation-form-error" class="notice notice-error" role="alert" hidden></p>
+            <div class="form-grid">
+              <div class="form-field form-field-full">
+                <label for="obs-measure">Measure</label>
+                <select id="obs-measure">
+                  <option value="height">Height (LOINC 8302-2)</option>
+                  <option value="bp">Blood pressure (LOINC 85354-9)</option>
+                  <option value="hdl">HDL (LOINC 2085-9)</option>
+                  <option value="ldl">LDL (LOINC 13457-7)</option>
+                </select>
+              </div>
+
+              <div class="form-field" id="single-value-field">
+                <label for="obs-value">Value</label>
+                <input id="obs-value" type="number" step="any" min="0" inputmode="decimal" placeholder="e.g. 172">
+              </div>
+
+              <div class="form-field" id="bp-systolic-field" hidden>
+                <label for="obs-systolic">Systolic</label>
+                <input id="obs-systolic" type="number" step="any" min="1" inputmode="decimal" placeholder="e.g. 120">
+              </div>
+
+              <div class="form-field" id="bp-diastolic-field" hidden>
+                <label for="obs-diastolic">Diastolic</label>
+                <input id="obs-diastolic" type="number" step="any" min="1" inputmode="decimal" placeholder="e.g. 80">
+              </div>
+
+              <div class="form-field">
+                <label for="obs-unit">Unit</label>
+                <input id="obs-unit" type="text" placeholder="e.g. cm">
+                <span class="field-hint" id="obs-unit-hint">Example: cm for Height, mmHg for Blood pressure, mg/dL for HDL/LDL.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="obs-date">Date recorded</label>
+                <input id="obs-date" type="date">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="save-obs-btn" class="button button-primary">Save result</button>
+              <button type="button" id="cancel-obs-btn" class="button button-secondary">Cancel</button>
+              <span class="form-actions-spacer"></span>
+              <button type="button" id="delete-obs-btn" class="button button-danger" hidden>Delete result</button>
+            </div>
+
+            <div id="confirm-delete-box" class="confirm-delete" hidden>
+              <p>Delete this recorded observation from the sandbox?</p>
+              <div class="form-actions">
+                <button type="button" id="confirm-delete-btn" class="button button-danger button-sm">Yes, delete</button>
+                <button type="button" id="cancel-delete-btn" class="button button-secondary button-sm">Keep it</button>
+              </div>
+            </div>
+          </form>
         </section>
 
         <div class="record-footer">
@@ -475,12 +726,15 @@
     </main>
 
     <footer class="page-footer">
-      <p>Read-only sandbox viewer. Only Patient and Observation resources are requested.</p>
+      <p>Connected to the SMART Health IT R4 sandbox. Updates are saved directly to your sandbox Patient and Observation resources.</p>
     </footer>
   </div>
 
   <script>
     var LOINC_SYSTEM = "http://loinc.org";
+    var UCUM_SYSTEM = "http://unitsofmeasure.org";
+    var CATEGORY_SYSTEM = "http://terminology.hl7.org/CodeSystem/observation-category";
+
     var CODES = {
       height: "8302-2",
       bpPanel: "85354-9",
@@ -489,6 +743,47 @@
       hdl: "2085-9",
       ldl: "13457-7"
     };
+
+    var MEASURE_META = {
+      height: {
+        label: "Height",
+        code: CODES.height,
+        display: "Body height",
+        defaultUnit: "cm",
+        categoryCode: "vital-signs",
+        categoryDisplay: "Vital Signs"
+      },
+      bp: {
+        label: "Blood pressure",
+        code: CODES.bpPanel,
+        display: "Blood pressure panel with all children optional",
+        defaultUnit: "mmHg",
+        categoryCode: "vital-signs",
+        categoryDisplay: "Vital Signs"
+      },
+      hdl: {
+        label: "HDL",
+        code: CODES.hdl,
+        display: "Cholesterol in HDL [Mass/volume] in Serum or Plasma",
+        defaultUnit: "mg/dL",
+        categoryCode: "laboratory",
+        categoryDisplay: "Laboratory"
+      },
+      ldl: {
+        label: "LDL",
+        code: CODES.ldl,
+        display: "Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation",
+        defaultUnit: "mg/dL",
+        categoryCode: "laboratory",
+        categoryDisplay: "Laboratory"
+      }
+    };
+
+    var activeClient = null;
+    var currentPatient = null;
+    var currentObservations = [];
+    var currentRows = [];
+    var editingObservationContext = null;
 
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
@@ -499,9 +794,9 @@
     }
 
     // Complete the SMART on FHIR sign-in flow and load the patient record.
-    // Requests no data by itself until ready() resolves with an authorized client.
+    // Requests no data until ready() resolves with an authorized FHIR client.
     // Reads OAuth redirect query parameters via fhir-client.js.
-    // The student should see a loading notice during sign-in, then the patient
+    // What the student sees: a loading notice during sign-in, then the patient
     // record (or a plain-language error if sign-in failed).
     FHIR.oauth2.ready()
       .then(loadPatientRecord)
@@ -519,13 +814,34 @@
       location.href = "./";
     });
 
-    // Loads the signed-in patient's identity and the four target observations in parallel.
+    document.getElementById("edit-patient-btn").addEventListener("click", openPatientForm);
+    document.getElementById("cancel-patient-btn").addEventListener("click", closePatientForm);
+    document.getElementById("patient-form").addEventListener("submit", handleSavePatient);
+
+    document.getElementById("add-result-btn").addEventListener("click", function () {
+      openObservationForm("height", null);
+    });
+    document.getElementById("obs-measure").addEventListener("change", function (event) {
+      updateObservationFormFields(event.target.value, true);
+    });
+    document.getElementById("cancel-obs-btn").addEventListener("click", closeObservationForm);
+    document.getElementById("observation-form").addEventListener("submit", handleSaveObservation);
+    document.getElementById("delete-obs-btn").addEventListener("click", function () {
+      document.getElementById("confirm-delete-box").hidden = false;
+    });
+    document.getElementById("cancel-delete-btn").addEventListener("click", function () {
+      document.getElementById("confirm-delete-box").hidden = true;
+    });
+    document.getElementById("confirm-delete-btn").addEventListener("click", handleDeleteObservation);
+
+    // Loads the signed-in patient's identity and target observations in parallel.
     // Requests: Patient via client.patient.read() and Observation via fetchObservations().
     // Reads: client.patient.id from the authorized SMART session.
     // What the student sees: the patient identity as soon as Patient returns, a loading
-    // message inside "Recent results" until Observation returns, and either the results,
+    // notice in "Recent results" until Observation returns, and either the results,
     // an empty state, or a plain-language error (while keeping patient identity visible).
     function loadPatientRecord(client) {
+      activeClient = client;
       setLoading(true, "Loading your patient record…");
       document.getElementById("signed-out").hidden = true;
       document.getElementById("error").hidden = true;
@@ -553,8 +869,7 @@
     // for Height (8302-2), Blood pressure panel (85354-9), systolic (8480-6),
     // diastolic (8462-4), HDL (2085-9), and LDL (13457-7).
     // Reads: no fields directly; returns the raw FHIR Bundle for later parsing.
-    // What the student sees: nothing directly while this runs; the "Recent results"
-    // loading spinner stays visible until the request finishes.
+    // What the student sees: the loading spinner in "Recent results" while in flight.
     function fetchObservations(client, patientId) {
       var codeList = [
         LOINC_SYSTEM + "|" + CODES.height,
@@ -573,12 +888,31 @@
       return client.request(query);
     }
 
+    // Re-fetches the four observation measures after a create, update, or delete.
+    // Requests: GET Observation via fetchObservations() using activeClient.patient.id.
+    // Reads: the refreshed Bundle returned by the sandbox.
+    // What the student sees: updated values and dates in "Recent results".
+    function refreshObservations() {
+      var patientId = (activeClient && activeClient.patient && activeClient.patient.id)
+        || (currentPatient && currentPatient.id)
+        || "";
+      if (!activeClient || !patientId) {
+        return Promise.reject(new Error("Missing authorized patient session."));
+      }
+      document.getElementById("results-loading").hidden = false;
+      return fetchObservations(activeClient, patientId).then(
+        function (bundle) { showObservationsOutcome({ ok: true, bundle: bundle }); },
+        function (error) { showObservationsOutcome({ ok: false, error: error }); }
+      );
+    }
+
     // Displays the patient's identity card and switches the page to the record view.
-    // Requests: none (uses the Patient resource already read from the server).
+    // Requests: none (uses the Patient resource already loaded from the server).
     // Reads: patient.name, patient.gender, and patient.birthDate.
-    // What the student sees: the Patient identity section populated with name, gender,
-    // birth date, and age, plus a loading notice in "Recent results" while observations load.
+    // What the student sees: the Patient identity card populated with name, gender,
+    // birth date, age, and an "Edit details" button.
     function showPatient(patient) {
+      currentPatient = patient || {};
       setLoading(false);
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
@@ -587,6 +921,14 @@
       document.getElementById("results-empty").hidden = true;
       document.getElementById("results-table").hidden = true;
 
+      renderPatientIdentity(currentPatient);
+    }
+
+    // Writes the patient identity values into the summary definition list.
+    // Requests: none (reads fields from the passed Patient resource).
+    // Reads: patient.name, patient.gender, and patient.birthDate.
+    // What the student sees: readable Name, Gender, Birth date, and Age values.
+    function renderPatientIdentity(patient) {
       var safePatient = patient || {};
       document.getElementById("patient-name").textContent = formatName(safePatient);
       document.getElementById("patient-gender").textContent = formatGender(safePatient.gender);
@@ -594,12 +936,161 @@
       document.getElementById("patient-age").textContent = formatAge(safePatient.birthDate);
     }
 
+    // Opens the inline Patient details form pre-filled with the current patient data.
+    // Requests: none (reads currentPatient in memory).
+    // Reads: currentPatient.name[], currentPatient.gender, and currentPatient.birthDate.
+    // What the student sees: editable fields for name, gender, and birth date.
+    function openPatientForm() {
+      clearNotice("patient-status");
+      clearNotice("patient-error");
+      clearNotice("patient-form-error");
+
+      var nameObj = pickPrimaryName(currentPatient);
+      var givenText = nameObj && Array.isArray(nameObj.given)
+        ? nameObj.given.filter(function (part) { return typeof part === "string" && part.trim(); }).join(" ")
+        : "";
+      var familyText = nameObj && typeof nameObj.family === "string" ? nameObj.family : "";
+
+      if (!givenText && !familyText && nameObj && typeof nameObj.text === "string" && nameObj.text.trim()) {
+        var tokens = nameObj.text.trim().split(/\s+/);
+        if (tokens.length > 1) {
+          familyText = tokens.pop();
+          givenText = tokens.join(" ");
+        } else {
+          givenText = tokens[0];
+        }
+      }
+
+      document.getElementById("input-given").value = givenText;
+      document.getElementById("input-family").value = familyText;
+      document.getElementById("input-gender").value = (currentPatient && currentPatient.gender) || "";
+      document.getElementById("input-birth-date").value = toDateInputValue(currentPatient && currentPatient.birthDate);
+
+      document.getElementById("identity-view").hidden = true;
+      document.getElementById("patient-form").hidden = false;
+      document.getElementById("edit-patient-btn").hidden = true;
+      document.getElementById("input-given").focus();
+    }
+
+    // Closes the Patient edit form and restores the identity summary view.
+    // Requests: none (updates DOM visibility only).
+    // Reads: none.
+    // What the student sees: the Patient identity card returned to view mode.
+    function closePatientForm() {
+      clearNotice("patient-form-error");
+      document.getElementById("patient-form").hidden = true;
+      document.getElementById("identity-view").hidden = false;
+      document.getElementById("edit-patient-btn").hidden = false;
+    }
+
+    // Validates and saves edits to the signed-in Patient resource using PUT.
+    // Requests: PUT Patient/<id> via activeClient.update(updatedPatient).
+    // Reads: input-given, input-family, input-gender, and input-birth-date inputs.
+    // What the student sees: "Saving…" while in flight, then updated identity values
+    // and a confirmation message (or a plain-language error if saving fails).
+    function handleSavePatient(event) {
+      event.preventDefault();
+      clearNotice("patient-form-error");
+      clearNotice("patient-status");
+
+      var givenInput = document.getElementById("input-given").value.trim();
+      var familyInput = document.getElementById("input-family").value.trim();
+      var genderInput = document.getElementById("input-gender").value.trim();
+      var birthDateInput = document.getElementById("input-birth-date").value.trim();
+
+      if (!givenInput && !familyInput) {
+        showNotice("patient-form-error", "Please enter at least a first name or a last name.");
+        return;
+      }
+
+      if (!activeClient || !currentPatient || !currentPatient.id) {
+        showNotice("patient-form-error", "Your session is missing a patient ID. Please sign out and sign in again.");
+        return;
+      }
+
+      var updatedPatient = buildUpdatedPatient(currentPatient, givenInput, familyInput, genderInput, birthDateInput);
+      var saveBtn = document.getElementById("save-patient-btn");
+      var cancelBtn = document.getElementById("cancel-patient-btn");
+      saveBtn.disabled = true;
+      cancelBtn.disabled = true;
+      saveBtn.textContent = "Saving…";
+
+      activeClient.update(updatedPatient)
+        .then(function (saved) {
+          currentPatient = saved && saved.resourceType === "Patient" ? saved : updatedPatient;
+          renderPatientIdentity(currentPatient);
+          closePatientForm();
+          showNotice("patient-status", "Patient details saved to the sandbox.");
+        })
+        .catch(function (error) {
+          showNotice("patient-form-error", formatWriteError("patient details", error));
+        })
+        .then(function () {
+          saveBtn.disabled = false;
+          cancelBtn.disabled = false;
+          saveBtn.textContent = "Save changes";
+        });
+    }
+
+    // Builds a cloned Patient object with updated name, gender, and birthDate while
+    // preserving existing FHIR fields (id, meta, identifier, address, telecom, etc.).
+    // Requests: none (pure object builder helper).
+    // Reads: existingPatient and the validated form field values.
+    // What the student sees: ensures saving identity edits does not wipe unrelated fields.
+    function buildUpdatedPatient(existingPatient, givenInput, familyInput, genderInput, birthDateInput) {
+      var updated = cloneResource(existingPatient);
+      updated.resourceType = "Patient";
+      if (!Array.isArray(updated.name)) {
+        updated.name = [];
+      }
+
+      var nameIndex = updated.name.findIndex(function (item) { return item && item.use === "official"; });
+      if (nameIndex === -1 && updated.name.length > 0) {
+        nameIndex = 0;
+      }
+
+      var nameEntry = nameIndex >= 0 ? cloneResource(updated.name[nameIndex]) : { use: "official" };
+      delete nameEntry.text;
+
+      var givenParts = givenInput ? givenInput.split(/\s+/).filter(Boolean) : [];
+      if (givenParts.length) {
+        nameEntry.given = givenParts;
+      } else {
+        delete nameEntry.given;
+      }
+
+      if (familyInput) {
+        nameEntry.family = familyInput;
+      } else {
+        delete nameEntry.family;
+      }
+
+      if (nameIndex >= 0) {
+        updated.name[nameIndex] = nameEntry;
+      } else {
+        updated.name.push(nameEntry);
+      }
+
+      if (genderInput) {
+        updated.gender = genderInput;
+      } else {
+        delete updated.gender;
+      }
+
+      if (birthDateInput) {
+        updated.birthDate = birthDateInput;
+      } else {
+        delete updated.birthDate;
+      }
+
+      return updated;
+    }
+
     // Updates the "Recent results" section once the Observation search succeeds or fails.
-    // Requests: none (receives the settled result object from loadPatientRecord).
+    // Requests: none (receives the settled result object from loadPatientRecord/refreshObservations).
     // Reads: outcome.ok, outcome.bundle (entry[].resource), or outcome.error.
     // What the student sees: a plain-language error on failure, an empty-state message
-    // if no matching observations exist, and the four result rows (with "Not recorded"
-    // for any missing measure).
+    // if no matching observations exist, and the four rows with Add/Edit actions.
     function showObservationsOutcome(outcome) {
       document.getElementById("results-loading").hidden = true;
 
@@ -618,24 +1109,442 @@
       errorEl.hidden = true;
       tableEl.hidden = false;
 
-      var observations = extractObservations(outcome.bundle);
-      emptyEl.hidden = observations.length > 0;
+      currentObservations = extractObservations(outcome.bundle);
+      emptyEl.hidden = currentObservations.length > 0;
 
-      var rows = [
-        buildSingleResultRow("Height", observations, CODES.height),
-        buildBloodPressureRow(observations),
-        buildSingleResultRow("HDL", observations, CODES.hdl),
-        buildSingleResultRow("LDL", observations, CODES.ldl)
+      currentRows = [
+        buildSingleResultRow("height", "Height", currentObservations, CODES.height),
+        buildBloodPressureRow(currentObservations),
+        buildSingleResultRow("hdl", "HDL", currentObservations, CODES.hdl),
+        buildSingleResultRow("ldl", "LDL", currentObservations, CODES.ldl)
       ];
 
-      renderResultsTable(rows);
+      renderResultsTable(currentRows);
+    }
+
+    // Opens the Observation form to either add a new reading or edit/delete an existing one.
+    // Requests: none (populates form fields from the selected row or defaults).
+    // Reads: row.source (the matching Observation or BP observations) and measureKey.
+    // What the student sees: an inline form labeled "Add result" or "Edit <measure>".
+    function openObservationForm(measureKey, row) {
+      clearNotice("results-status");
+      clearNotice("observation-form-error");
+      document.getElementById("confirm-delete-box").hidden = true;
+
+      var isEditing = !!(row && !row.missing && row.source);
+      editingObservationContext = isEditing ? row : null;
+
+      var measureSelect = document.getElementById("obs-measure");
+      measureSelect.value = measureKey || "height";
+      measureSelect.disabled = isEditing;
+
+      var titleEl = document.getElementById("observation-form-title");
+      var saveBtn = document.getElementById("save-obs-btn");
+      var deleteBtn = document.getElementById("delete-obs-btn");
+
+      if (isEditing) {
+        titleEl.textContent = "Edit " + MEASURE_META[measureKey].label.toLowerCase();
+        saveBtn.textContent = "Update result";
+        deleteBtn.hidden = !canDeleteSource(row.source);
+      } else {
+        titleEl.textContent = "Add result";
+        saveBtn.textContent = "Save result";
+        deleteBtn.hidden = true;
+      }
+
+      updateObservationFormFields(measureSelect.value, false);
+
+      var valueInput = document.getElementById("obs-value");
+      var sysInput = document.getElementById("obs-systolic");
+      var diaInput = document.getElementById("obs-diastolic");
+      var unitInput = document.getElementById("obs-unit");
+      var dateInput = document.getElementById("obs-date");
+
+      valueInput.value = "";
+      sysInput.value = "";
+      diaInput.value = "";
+      unitInput.value = MEASURE_META[measureSelect.value].defaultUnit;
+      dateInput.value = todayDateString();
+
+      if (isEditing) {
+        if (measureKey === "bp") {
+          var bpVals = row.editValues || {};
+          if (bpVals.systolic !== null && bpVals.systolic !== undefined) sysInput.value = bpVals.systolic;
+          if (bpVals.diastolic !== null && bpVals.diastolic !== undefined) diaInput.value = bpVals.diastolic;
+          if (bpVals.unit) unitInput.value = bpVals.unit;
+        } else {
+          var singleVals = row.editValues || {};
+          if (singleVals.value !== null && singleVals.value !== undefined) valueInput.value = singleVals.value;
+          if (singleVals.unit) unitInput.value = singleVals.unit;
+        }
+        var existingDate = toDateInputValue(row.rawDate);
+        if (existingDate) dateInput.value = existingDate;
+      }
+
+      document.getElementById("observation-form").hidden = false;
+      document.getElementById("add-result-btn").hidden = true;
+      if (measureSelect.value === "bp") {
+        sysInput.focus();
+      } else {
+        valueInput.focus();
+      }
+    }
+
+    // Shows either the single value field or systolic/diastolic fields based on measure.
+    // Requests: none (updates form field visibility and default unit).
+    // Reads: the selected measure key ("height", "bp", "hdl", or "ldl").
+    // What the student sees: the right numeric inputs and suggested unit for that measure.
+    function updateObservationFormFields(measureKey, resetUnit) {
+      var isBp = measureKey === "bp";
+      document.getElementById("single-value-field").hidden = isBp;
+      document.getElementById("bp-systolic-field").hidden = !isBp;
+      document.getElementById("bp-diastolic-field").hidden = !isBp;
+      if (resetUnit && MEASURE_META[measureKey]) {
+        document.getElementById("obs-unit").value = MEASURE_META[measureKey].defaultUnit;
+      }
+    }
+
+    // Hides the Observation form and restores the "Add result" button.
+    // Requests: none (resets form state and DOM visibility).
+    // Reads: none.
+    // What the student sees: the clean "Recent results" table view.
+    function closeObservationForm() {
+      editingObservationContext = null;
+      clearNotice("observation-form-error");
+      document.getElementById("confirm-delete-box").hidden = true;
+      document.getElementById("observation-form").hidden = true;
+      document.getElementById("add-result-btn").hidden = false;
+    }
+
+    // Validates and creates or updates an Observation (or blood pressure observations) in FHIR.
+    // Requests: POST Observation (via activeClient.create) for new readings, or
+    // PUT Observation/<id> (via activeClient.update) when editing an existing reading.
+    // Reads: obs-measure, obs-value/obs-systolic/obs-diastolic, obs-unit, and obs-date.
+    // What the student sees: "Saving…" while in flight, refreshed table values on success,
+    // or a plain-language error if validation or saving fails.
+    function handleSaveObservation(event) {
+      event.preventDefault();
+      clearNotice("observation-form-error");
+      clearNotice("results-status");
+
+      var measureKey = document.getElementById("obs-measure").value;
+      var unitInput = document.getElementById("obs-unit").value.trim() || MEASURE_META[measureKey].defaultUnit;
+      var dateInput = document.getElementById("obs-date").value.trim();
+
+      var patientId = (activeClient && activeClient.patient && activeClient.patient.id)
+        || (currentPatient && currentPatient.id)
+        || "";
+      if (!activeClient || !patientId) {
+        showNotice("observation-form-error", "Your session is missing a patient ID. Please sign out and sign in again.");
+        return;
+      }
+
+      var savePromise;
+      var successMessage;
+
+      if (measureKey === "bp") {
+        var sysRaw = document.getElementById("obs-systolic").value.trim();
+        var diaRaw = document.getElementById("obs-diastolic").value.trim();
+        var systolic = Number(sysRaw);
+        var diastolic = Number(diaRaw);
+
+        if (!sysRaw || !diaRaw || !isFinite(systolic) || !isFinite(diastolic) || systolic <= 0 || diastolic <= 0) {
+          showNotice("observation-form-error", "Please enter valid positive numbers for both systolic and diastolic blood pressure.");
+          return;
+        }
+
+        if (editingObservationContext && editingObservationContext.source) {
+          savePromise = saveEditedBloodPressure(editingObservationContext.source, patientId, systolic, diastolic, unitInput, dateInput);
+          successMessage = "Blood pressure updated in the sandbox.";
+        } else {
+          var newBp = buildNewBloodPressureObservation(patientId, systolic, diastolic, unitInput, dateInput);
+          savePromise = activeClient.create(newBp);
+          successMessage = "Blood pressure added to the sandbox.";
+        }
+      } else {
+        var valRaw = document.getElementById("obs-value").value.trim();
+        var numericValue = Number(valRaw);
+
+        if (!valRaw || !isFinite(numericValue) || numericValue < 0) {
+          showNotice("observation-form-error", "Please enter a valid number for " + MEASURE_META[measureKey].label + ".");
+          return;
+        }
+
+        if (editingObservationContext && editingObservationContext.source && editingObservationContext.source.type === "single") {
+          var existingObs = editingObservationContext.source.observation;
+          var updatedObs = buildUpdatedSingleObservation(existingObs, numericValue, unitInput, dateInput);
+          savePromise = existingObs.id ? activeClient.update(updatedObs) : activeClient.create(buildNewSingleObservation(patientId, measureKey, numericValue, unitInput, dateInput));
+          successMessage = MEASURE_META[measureKey].label + " updated in the sandbox.";
+        } else {
+          var newObs = buildNewSingleObservation(patientId, measureKey, numericValue, unitInput, dateInput);
+          savePromise = activeClient.create(newObs);
+          successMessage = MEASURE_META[measureKey].label + " added to the sandbox.";
+        }
+      }
+
+      setObservationFormBusy(true, "Saving…");
+      savePromise
+        .then(function () {
+          closeObservationForm();
+          showNotice("results-status", successMessage);
+          return refreshObservations();
+        })
+        .catch(function (error) {
+          showNotice("observation-form-error", formatWriteError("this result", error));
+        })
+        .then(function () {
+          setObservationFormBusy(false);
+        });
+    }
+
+    // Updates an existing blood pressure panel (85354-9) or separate systolic/diastolic observations.
+    // Requests: PUT Observation/<id> via activeClient.update(), or POST Observation if a half is newly added.
+    // Reads: source.type ("panel" or "separate") and existing Observation resources.
+    // What the student sees: the edited blood pressure reading saved back to the sandbox.
+    function saveEditedBloodPressure(source, patientId, systolic, diastolic, unit, dateInput) {
+      if (source.type === "panel" && source.observation && source.observation.id) {
+        var updatedPanel = cloneResource(source.observation);
+        if (!Array.isArray(updatedPanel.component)) updatedPanel.component = [];
+        setPanelComponentQuantity(updatedPanel.component, CODES.systolic, "Systolic blood pressure", systolic, unit);
+        setPanelComponentQuantity(updatedPanel.component, CODES.diastolic, "Diastolic blood pressure", diastolic, unit);
+        if (dateInput) updatedPanel.effectiveDateTime = dateInput;
+        return activeClient.update(updatedPanel);
+      }
+
+      if (source.type === "separate") {
+        var requests = [];
+        if (source.systolicObs && source.systolicObs.id) {
+          var updatedSys = buildUpdatedSingleObservation(source.systolicObs, systolic, unit, dateInput);
+          requests.push(activeClient.update(updatedSys));
+        } else {
+          requests.push(activeClient.create(buildNewComponentObservation(patientId, CODES.systolic, "Systolic blood pressure", systolic, unit, dateInput)));
+        }
+        if (source.diastolicObs && source.diastolicObs.id) {
+          var updatedDia = buildUpdatedSingleObservation(source.diastolicObs, diastolic, unit, dateInput);
+          requests.push(activeClient.update(updatedDia));
+        } else {
+          requests.push(activeClient.create(buildNewComponentObservation(patientId, CODES.diastolic, "Diastolic blood pressure", diastolic, unit, dateInput)));
+        }
+        return Promise.all(requests);
+      }
+
+      return activeClient.create(buildNewBloodPressureObservation(patientId, systolic, diastolic, unit, dateInput));
+    }
+
+    // Deletes the Observation(s) currently open in the edit form after user confirmation.
+    // Requests: DELETE Observation/<id> via activeClient.delete().
+    // Reads: editingObservationContext.source observation IDs.
+    // What the student sees: the deleted result removed and the table refreshed.
+    function handleDeleteObservation() {
+      if (!activeClient || !editingObservationContext || !editingObservationContext.source) return;
+      var ids = getDeletableIds(editingObservationContext.source);
+      if (!ids.length) return;
+
+      clearNotice("observation-form-error");
+      clearNotice("results-status");
+      setObservationFormBusy(true, "Deleting…");
+
+      Promise.all(ids.map(function (id) {
+        return activeClient.delete("Observation/" + encodeURIComponent(id));
+      }))
+        .then(function () {
+          closeObservationForm();
+          showNotice("results-status", "Result deleted from the sandbox.");
+          return refreshObservations();
+        })
+        .catch(function (error) {
+          document.getElementById("confirm-delete-box").hidden = true;
+          showNotice("observation-form-error", formatWriteError("this deletion", error));
+        })
+        .then(function () {
+          setObservationFormBusy(false);
+        });
+    }
+
+    // Disables or re-enables Observation form buttons while a save or delete request is running.
+    // Requests: none (updates button disabled state and text).
+    // Reads: busy boolean and optional label string.
+    // What the student sees: clear in-progress feedback that prevents duplicate clicks.
+    function setObservationFormBusy(busy, busyLabel) {
+      var saveBtn = document.getElementById("save-obs-btn");
+      var cancelBtn = document.getElementById("cancel-obs-btn");
+      var deleteBtn = document.getElementById("delete-obs-btn");
+      var confirmBtn = document.getElementById("confirm-delete-btn");
+
+      saveBtn.disabled = busy;
+      cancelBtn.disabled = busy;
+      deleteBtn.disabled = busy;
+      confirmBtn.disabled = busy;
+
+      if (busy && busyLabel) {
+        saveBtn.textContent = busyLabel;
+      } else if (!busy) {
+        saveBtn.textContent = editingObservationContext ? "Update result" : "Save result";
+      }
+    }
+
+    // Builds a new FHIR R4 Observation for Height, HDL, or LDL.
+    // Requests: none (pure resource builder for POST Observation).
+    // Reads: patientId, measureKey, numeric value, unit, and optional date string.
+    // What the student sees: a saved observation matching the requested LOINC code.
+    function buildNewSingleObservation(patientId, measureKey, value, unit, dateInput) {
+      var meta = MEASURE_META[measureKey];
+      var obs = {
+        resourceType: "Observation",
+        status: "final",
+        category: [{
+          coding: [{
+            system: CATEGORY_SYSTEM,
+            code: meta.categoryCode,
+            display: meta.categoryDisplay
+          }]
+        }],
+        code: {
+          coding: [{
+            system: LOINC_SYSTEM,
+            code: meta.code,
+            display: meta.display
+          }],
+          text: meta.label
+        },
+        subject: { reference: "Patient/" + patientId },
+        valueQuantity: buildQuantityObject(value, unit)
+      };
+      if (dateInput) obs.effectiveDateTime = dateInput;
+      return obs;
+    }
+
+    // Builds a new FHIR R4 Blood pressure panel Observation (LOINC 85354-9) with systolic and diastolic components.
+    // Requests: none (pure resource builder for POST Observation).
+    // Reads: patientId, systolic, diastolic, unit, and optional date string.
+    // What the student sees: a saved blood pressure panel displaying as systolic/diastolic unit.
+    function buildNewBloodPressureObservation(patientId, systolic, diastolic, unit, dateInput) {
+      var meta = MEASURE_META.bp;
+      var obs = {
+        resourceType: "Observation",
+        status: "final",
+        category: [{
+          coding: [{
+            system: CATEGORY_SYSTEM,
+            code: meta.categoryCode,
+            display: meta.categoryDisplay
+          }]
+        }],
+        code: {
+          coding: [{
+            system: LOINC_SYSTEM,
+            code: meta.code,
+            display: meta.display
+          }],
+          text: meta.label
+        },
+        subject: { reference: "Patient/" + patientId },
+        component: [
+          {
+            code: {
+              coding: [{
+                system: LOINC_SYSTEM,
+                code: CODES.systolic,
+                display: "Systolic blood pressure"
+              }],
+              text: "Systolic blood pressure"
+            },
+            valueQuantity: buildQuantityObject(systolic, unit)
+          },
+          {
+            code: {
+              coding: [{
+                system: LOINC_SYSTEM,
+                code: CODES.diastolic,
+                display: "Diastolic blood pressure"
+              }],
+              text: "Diastolic blood pressure"
+            },
+            valueQuantity: buildQuantityObject(diastolic, unit)
+          }
+        ]
+      };
+      if (dateInput) obs.effectiveDateTime = dateInput;
+      return obs;
+    }
+
+    // Builds a standalone systolic or diastolic Observation when updating an existing single-component BP entry.
+    // Requests: none (pure resource builder).
+    // Reads: patientId, LOINC code, display, numeric value, unit, and date.
+    // What the student sees: a complete systolic/diastolic pair after updating.
+    function buildNewComponentObservation(patientId, code, display, value, unit, dateInput) {
+      var obs = {
+        resourceType: "Observation",
+        status: "final",
+        category: [{
+          coding: [{
+            system: CATEGORY_SYSTEM,
+            code: "vital-signs",
+            display: "Vital Signs"
+          }]
+        }],
+        code: {
+          coding: [{ system: LOINC_SYSTEM, code: code, display: display }],
+          text: display
+        },
+        subject: { reference: "Patient/" + patientId },
+        valueQuantity: buildQuantityObject(value, unit)
+      };
+      if (dateInput) obs.effectiveDateTime = dateInput;
+      return obs;
+    }
+
+    // Clones an existing single-value Observation and updates valueQuantity and effectiveDateTime.
+    // Requests: none (pure resource builder for PUT Observation/<id>).
+    // Reads: existingObs and the validated numeric value, unit, and date.
+    // What the student sees: the existing Observation updated without losing metadata.
+    function buildUpdatedSingleObservation(existingObs, value, unit, dateInput) {
+      var updated = cloneResource(existingObs);
+      updated.valueQuantity = buildQuantityObject(value, unit);
+      if (dateInput) updated.effectiveDateTime = dateInput;
+      return updated;
+    }
+
+    // Updates (or appends) a systolic or diastolic entry in a blood pressure panel component array.
+    // Requests: none (mutates the cloned panel component list).
+    // Reads: component[].code.coding and writes component[].valueQuantity.
+    // What the student sees: updated systolic or diastolic value inside the panel.
+    function setPanelComponentQuantity(components, loincCode, display, value, unit) {
+      for (var i = 0; i < components.length; i += 1) {
+        if (components[i] && hasLoincCode(components[i].code, loincCode)) {
+          components[i].valueQuantity = buildQuantityObject(value, unit);
+          return;
+        }
+      }
+      components.push({
+        code: {
+          coding: [{ system: LOINC_SYSTEM, code: loincCode, display: display }],
+          text: display
+        },
+        valueQuantity: buildQuantityObject(value, unit)
+      });
+    }
+
+    // Builds a FHIR Quantity object with UCUM unit metadata.
+    // Requests: none (pure helper).
+    // Reads: numeric value and user-entered unit string.
+    // What the student sees: unit stored cleanly in valueQuantity.unit and UCUM code.
+    function buildQuantityObject(value, unit) {
+      var cleanUnit = String(unit || "").trim();
+      var ucumCode = cleanUnit === "mmHg" ? "mm[Hg]" : cleanUnit;
+      var quantity = { value: Number(value) };
+      if (cleanUnit) {
+        quantity.unit = cleanUnit;
+        quantity.system = UCUM_SYSTEM;
+        quantity.code = ucumCode;
+      }
+      return quantity;
     }
 
     // Pulls valid Observation resources out of a FHIR search Bundle.
     // Requests: none (processes the Bundle returned by fetchObservations).
     // Reads: bundle.entry[].resource, resource.resourceType, and resource.status.
-    // What the student sees: erroneous entries ("entered-in-error") are excluded so
-    // only valid observations appear in "Recent results".
+    // What the student sees: erroneous entries ("entered-in-error") excluded from display.
     function extractObservations(bundle) {
       var entries = bundle && Array.isArray(bundle.entry) ? bundle.entry : [];
       return entries
@@ -650,9 +1559,9 @@
     // Finds the most recent valid result for a single LOINC code such as Height, HDL, or LDL.
     // Requests: none (searches the loaded observations array).
     // Reads: obs.code.coding, obs.effectiveDateTime, obs.issued, and obs.valueQuantity.
-    // What the student sees: a row showing the measure label, its latest value and unit
-    // together (or "Not recorded"), and the result date when present.
-    function buildSingleResultRow(label, observations, loincCode) {
+    // What the student sees: the measure label, its latest value and unit (or "Not recorded"),
+    // date when present, and an Edit or Add button.
+    function buildSingleResultRow(measureKey, label, observations, loincCode) {
       var matches = observations
         .filter(function (obs) { return hasLoincCode(obs.code, loincCode); })
         .sort(compareByMostRecent);
@@ -662,16 +1571,28 @@
       });
 
       if (!latestWithQuantity) {
-        return { label: label, text: "Not recorded", note: "", rawDate: "", missing: true };
+        return {
+          measureKey: measureKey,
+          label: label,
+          text: "Not recorded",
+          note: "",
+          rawDate: "",
+          missing: true,
+          source: null,
+          editValues: null
+        };
       }
 
       var quantity = readQuantity(latestWithQuantity.valueQuantity);
       return {
+        measureKey: measureKey,
         label: label,
         text: formatQuantityText(quantity),
         note: "",
         rawDate: getObservationDate(latestWithQuantity),
-        missing: false
+        missing: false,
+        source: { type: "single", observation: latestWithQuantity },
+        editValues: { value: quantity.value, unit: quantity.unit }
       };
     }
 
@@ -680,8 +1601,7 @@
     // Requests: none (searches the loaded observations array).
     // Reads: obs.code.coding, obs.component[].code.coding, obs.component[].valueQuantity,
     // obs.valueQuantity, obs.effectiveDateTime, and obs.issued.
-    // What the student sees: "systolic/diastolic unit" (for example, "120/80 mmHg") with
-    // its date, a note if only one reading is recorded, or "Not recorded" if missing.
+    // What the student sees: "systolic/diastolic unit" (e.g. "120/80 mmHg"), date, and Edit/Add action.
     function buildBloodPressureRow(observations) {
       var panels = observations
         .filter(function (obs) { return hasLoincCode(obs.code, CODES.bpPanel); })
@@ -696,12 +1616,14 @@
         var diastolic = findComponentQuantity(components, CODES.diastolic);
         if (systolic && diastolic && !completePanel) {
           completePanel = {
+            observation: panel,
             systolic: systolic,
             diastolic: diastolic,
             rawDate: getObservationDate(panel)
           };
         } else if ((systolic || diastolic) && !partialPanel) {
           partialPanel = {
+            observation: panel,
             systolic: systolic,
             diastolic: diastolic,
             rawDate: getObservationDate(panel)
@@ -710,12 +1632,14 @@
       });
 
       if (completePanel) {
-        return formatBloodPressurePair(
-          completePanel.systolic,
-          completePanel.diastolic,
-          completePanel.rawDate,
-          ""
-        );
+        var panelRow = formatBloodPressurePair(completePanel.systolic, completePanel.diastolic, completePanel.rawDate, "");
+        panelRow.source = { type: "panel", observation: completePanel.observation };
+        panelRow.editValues = {
+          systolic: completePanel.systolic.value,
+          diastolic: completePanel.diastolic.value,
+          unit: completePanel.systolic.unit || completePanel.diastolic.unit || "mmHg"
+        };
+        return panelRow;
       }
 
       var separateSystolic = findLatestWithQuantity(observations, CODES.systolic);
@@ -725,33 +1649,66 @@
         var newestDate = getTimestamp(separateSystolic.rawDate) >= getTimestamp(separateDiastolic.rawDate)
           ? separateSystolic.rawDate
           : separateDiastolic.rawDate;
-        return formatBloodPressurePair(
-          separateSystolic.quantity,
-          separateDiastolic.quantity,
-          newestDate,
-          ""
-        );
+        var sepRow = formatBloodPressurePair(separateSystolic.quantity, separateDiastolic.quantity, newestDate, "");
+        sepRow.source = {
+          type: "separate",
+          systolicObs: separateSystolic.observation,
+          diastolicObs: separateDiastolic.observation
+        };
+        sepRow.editValues = {
+          systolic: separateSystolic.quantity.value,
+          diastolic: separateDiastolic.quantity.value,
+          unit: separateSystolic.quantity.unit || separateDiastolic.quantity.unit || "mmHg"
+        };
+        return sepRow;
       }
 
       if (partialPanel) {
-        return formatPartialBloodPressure(partialPanel.systolic, partialPanel.diastolic, partialPanel.rawDate);
+        var partialRow = formatPartialBloodPressure(partialPanel.systolic, partialPanel.diastolic, partialPanel.rawDate);
+        partialRow.source = { type: "panel", observation: partialPanel.observation };
+        partialRow.editValues = {
+          systolic: partialPanel.systolic ? partialPanel.systolic.value : null,
+          diastolic: partialPanel.diastolic ? partialPanel.diastolic.value : null,
+          unit: (partialPanel.systolic && partialPanel.systolic.unit) || (partialPanel.diastolic && partialPanel.diastolic.unit) || "mmHg"
+        };
+        return partialRow;
       }
 
       if (separateSystolic || separateDiastolic) {
-        return formatPartialBloodPressure(
+        var sepPartial = formatPartialBloodPressure(
           separateSystolic ? separateSystolic.quantity : null,
           separateDiastolic ? separateDiastolic.quantity : null,
           separateSystolic ? separateSystolic.rawDate : separateDiastolic.rawDate
         );
+        sepPartial.source = {
+          type: "separate",
+          systolicObs: separateSystolic ? separateSystolic.observation : null,
+          diastolicObs: separateDiastolic ? separateDiastolic.observation : null
+        };
+        sepPartial.editValues = {
+          systolic: separateSystolic ? separateSystolic.quantity.value : null,
+          diastolic: separateDiastolic ? separateDiastolic.quantity.value : null,
+          unit: (separateSystolic && separateSystolic.quantity.unit) || (separateDiastolic && separateDiastolic.quantity.unit) || "mmHg"
+        };
+        return sepPartial;
       }
 
-      return { label: "Blood pressure", text: "Not recorded", note: "", rawDate: "", missing: true };
+      return {
+        measureKey: "bp",
+        label: "Blood pressure",
+        text: "Not recorded",
+        note: "",
+        rawDate: "",
+        missing: true,
+        source: null,
+        editValues: null
+      };
     }
 
     // Finds the latest standalone Observation matching a LOINC code that has a valueQuantity.
     // Requests: none (helper for separate blood pressure observations).
     // Reads: obs.code.coding, obs.effectiveDateTime, obs.issued, and obs.valueQuantity.
-    // What the student sees: used internally to populate Blood pressure when no panel exists.
+    // What the student sees: used internally to display and edit BP when no panel exists.
     function findLatestWithQuantity(observations, loincCode) {
       var matches = observations
         .filter(function (obs) { return hasLoincCode(obs.code, loincCode); })
@@ -763,6 +1720,7 @@
 
       if (!match) return null;
       return {
+        observation: match,
         quantity: readQuantity(match.valueQuantity),
         rawDate: getObservationDate(match)
       };
@@ -783,10 +1741,10 @@
       return null;
     }
 
-    // Formats a matched systolic/diastolic pair into a single "systolic/diastolic unit" string.
+    // Formats a matched systolic/diastolic pair into "systolic/diastolic unit".
     // Requests: none (pure text formatting helper).
     // Reads: value and unit from the two parsed quantity objects.
-    // What the student sees: a combined blood pressure reading like "120/80 mmHg".
+    // What the student sees: a combined blood pressure reading such as "120/80 mmHg".
     function formatBloodPressurePair(systolic, diastolic, rawDate, note) {
       var sysValue = formatNumber(systolic.value);
       var diaValue = formatNumber(diastolic.value);
@@ -802,6 +1760,7 @@
       }
 
       return {
+        measureKey: "bp",
         label: "Blood pressure",
         text: text,
         note: note,
@@ -813,11 +1772,11 @@
     // Formats blood pressure when only systolic or only diastolic is recorded.
     // Requests: none (pure text formatting helper).
     // Reads: value and unit from whichever component quantity is present.
-    // What the student sees: the recorded reading plus a plain-language note stating
-    // which half of the blood pressure pair is missing.
+    // What the student sees: the recorded value plus a note explaining which half is missing.
     function formatPartialBloodPressure(systolic, diastolic, rawDate) {
       if (systolic) {
         return {
+          measureKey: "bp",
           label: "Blood pressure",
           text: formatQuantityText(systolic),
           note: "Systolic only; diastolic not recorded",
@@ -826,12 +1785,37 @@
         };
       }
       return {
+        measureKey: "bp",
         label: "Blood pressure",
         text: formatQuantityText(diastolic),
         note: "Diastolic only; systolic not recorded",
         rawDate: rawDate,
         missing: false
       };
+    }
+
+    // Collects deletable FHIR Observation IDs from a row source object.
+    // Requests: none (helper for showing and handling Delete).
+    // Reads: source.observation.id or source.systolicObs.id / source.diastolicObs.id.
+    // What the student sees: the Delete button appears only when a server ID exists.
+    function getDeletableIds(source) {
+      if (!source) return [];
+      var ids = [];
+      if ((source.type === "single" || source.type === "panel") && source.observation && source.observation.id) {
+        ids.push(source.observation.id);
+      } else if (source.type === "separate") {
+        if (source.systolicObs && source.systolicObs.id) ids.push(source.systolicObs.id);
+        if (source.diastolicObs && source.diastolicObs.id) ids.push(source.diastolicObs.id);
+      }
+      return ids;
+    }
+
+    // Reports whether a row source has at least one deletable server Observation ID.
+    // Requests: none (helper wrapper around getDeletableIds).
+    // Reads: source Observation IDs.
+    // What the student sees: Delete button visibility inside the edit form.
+    function canDeleteSource(source) {
+      return getDeletableIds(source).length > 0;
     }
 
     // Checks whether a FHIR CodeableConcept contains the requested LOINC code.
@@ -874,7 +1858,7 @@
     // Formats numeric values without floating-point noise while keeping meaningful decimals.
     // Requests: none (pure number formatting helper).
     // Reads: the numeric or string value from valueQuantity.value.
-    // What the student sees: clean numbers such as "120" or "172.3" instead of "172.300000001".
+    // What the student sees: clean numbers such as "120" or "172.3".
     function formatNumber(value) {
       var num = Number(value);
       if (!isFinite(num)) return String(value);
@@ -894,7 +1878,7 @@
     // Converts a FHIR date or dateTime string into a numeric timestamp for sorting.
     // Requests: none (helper for compareByMostRecent).
     // Reads: raw effectiveDateTime or issued string.
-    // What the student sees: guarantees the newest recorded observation is picked first.
+    // What the student sees: ensures the newest recorded observation is displayed.
     function getTimestamp(rawDate) {
       if (!rawDate) return -Infinity;
       var parsed = Date.parse(rawDate);
@@ -904,15 +1888,15 @@
     // Comparator that sorts Observations from newest to oldest.
     // Requests: none (passed to Array.prototype.sort).
     // Reads: effectiveDateTime or issued on both Observations.
-    // What the student sees: only the most recent result for each code is displayed.
+    // What the student sees: the most recent result for each code appears in the table.
     function compareByMostRecent(a, b) {
       return getTimestamp(getObservationDate(b)) - getTimestamp(getObservationDate(a));
     }
 
-    // Renders the four observation rows into the semantic results table body.
+    // Renders the four observation rows with Measure, Result, Date, and Add/Edit button.
     // Requests: none (updates DOM nodes using textContent so server strings stay safe).
-    // Reads: row.label, row.text, row.note, row.rawDate, and row.missing.
-    // What the student sees: the clean four-row table with Measure, Result, and Date.
+    // Reads: row.label, row.text, row.note, row.rawDate, row.missing, and row.measureKey.
+    // What the student sees: the four-row table with working Add/Edit controls on every row.
     function renderResultsTable(rows) {
       var tbody = document.getElementById("results-body");
       tbody.textContent = "";
@@ -967,8 +1951,31 @@
         }
 
         tr.appendChild(dateTd);
+
+        var actionTd = document.createElement("td");
+        actionTd.className = "cell-action";
+        var actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.className = "button button-secondary button-sm";
+        actionBtn.textContent = row.missing ? "Add" : "Edit";
+        actionBtn.setAttribute("aria-label", (row.missing ? "Add " : "Edit ") + row.label);
+        actionBtn.addEventListener("click", function () {
+          openObservationForm(row.measureKey, row.missing ? null : row);
+        });
+        actionTd.appendChild(actionBtn);
+        tr.appendChild(actionTd);
+
         tbody.appendChild(tr);
       });
+    }
+
+    // Selects the preferred HumanName entry from a FHIR Patient resource.
+    // Requests: none (reads patient.name[] in memory).
+    // Reads: patient.name[].use.
+    // What the student sees: the official name is preferred when displaying or editing.
+    function pickPrimaryName(patient) {
+      var names = patient && Array.isArray(patient.name) ? patient.name : [];
+      return names.filter(function (item) { return item && item.use === "official"; })[0] || names[0] || null;
     }
 
     // Formats a FHIR Patient name defensively without assuming name[0].given exists.
@@ -976,8 +1983,7 @@
     // Reads: patient.name[] (prefers use === "official", then text, then given + family).
     // What the student sees: the patient's readable name, or "Not recorded" if absent.
     function formatName(patient) {
-      var names = patient && Array.isArray(patient.name) ? patient.name : [];
-      var name = names.filter(function (item) { return item && item.use === "official"; })[0] || names[0];
+      var name = pickPrimaryName(patient);
       if (!name) return "Not recorded";
       if (typeof name.text === "string" && name.text.trim()) return name.text.trim();
       var given = Array.isArray(name.given)
@@ -1028,6 +2034,27 @@
       return clean;
     }
 
+    // Extracts a YYYY-MM-DD string suitable for an HTML <input type="date">.
+    // Requests: none (pure string helper).
+    // Reads: a FHIR date or dateTime string.
+    // What the student sees: existing dates pre-filled accurately in the edit forms.
+    function toDateInputValue(rawDate) {
+      if (typeof rawDate !== "string") return "";
+      var match = /^(\d{4}-\d{2}-\d{2})/.exec(rawDate.trim());
+      return match ? match[1] : "";
+    }
+
+    // Returns today's local date formatted as YYYY-MM-DD for default form entries.
+    // Requests: none (reads local clock).
+    // Reads: current year, month, and day.
+    // What the student sees: today's date pre-selected when adding a new result.
+    function todayDateString() {
+      var now = new Date();
+      var month = String(now.getMonth() + 1).padStart(2, "0");
+      var day = String(now.getDate()).padStart(2, "0");
+      return now.getFullYear() + "-" + month + "-" + day;
+    }
+
     // Calculates a readable age string from a FHIR birthDate value.
     // Requests: none (reads patient.birthDate in memory).
     // Reads: year, month, and day parts from patient.birthDate.
@@ -1057,9 +2084,17 @@
       return age + (age === 1 ? " year" : " years");
     }
 
+    // Creates a deep copy of a plain JSON FHIR resource before editing.
+    // Requests: none (pure helper).
+    // Reads: the existing resource object.
+    // What the student sees: canceling an edit leaves the displayed data unchanged.
+    function cloneResource(resource) {
+      return JSON.parse(JSON.stringify(resource || {}));
+    }
+
     // Turns a failed Patient read or sign-in error into plain-language text.
     // Requests: none (formats an error object returned by fhir-client.js).
-    // Reads: error.statusCode, error.status, and error.message.
+    // Reads: error.message.
     // What the student sees: a readable error notice with guidance to sign in again.
     function formatPatientError(error) {
       var detail = error && error.message ? error.message : String(error || "");
@@ -1089,6 +2124,45 @@
       return "We could not load your recent results from the sandbox. Please try again.";
     }
 
+    // Turns a failed create, update, or delete request into plain-language text.
+    // Requests: none (formats an error object returned by fhir-client.js).
+    // Reads: error.statusCode, error.status, and error.message.
+    // What the student sees: actionable feedback, including signing in again if write scope is missing.
+    function formatWriteError(targetLabel, error) {
+      var status = error && (error.statusCode || error.status);
+      if (status === 401 || status === 403) {
+        return "We do not have permission to save " + targetLabel + ". Please sign out and sign in again to grant write access.";
+      }
+      if (status && status >= 500) {
+        return "The sandbox server had a problem while saving " + targetLabel + ". Please try again in a moment.";
+      }
+      var detail = error && error.message ? error.message : String(error || "");
+      if (detail) {
+        return "Could not save " + targetLabel + ". (" + detail + ")";
+      }
+      return "Could not save " + targetLabel + ". Please try again.";
+    }
+
+    // Shows a status or error message inside the specified element ID.
+    // Requests: none (updates DOM text and visibility).
+    // Reads: elementId and message string.
+    // What the student sees: a readable success or error banner.
+    function showNotice(elementId, message) {
+      var el = document.getElementById(elementId);
+      el.textContent = message;
+      el.hidden = false;
+    }
+
+    // Clears and hides a status or error banner by element ID.
+    // Requests: none (updates DOM text and visibility).
+    // Reads: elementId.
+    // What the student sees: stale banners disappear before a new action runs.
+    function clearNotice(elementId) {
+      var el = document.getElementById(elementId);
+      el.textContent = "";
+      el.hidden = true;
+    }
+
     // Toggles the top-level loading banner and updates its visible status message.
     // Requests: none (updates DOM visibility and text).
     // Reads: the boolean flag and message string passed in by the caller.
@@ -1106,9 +2180,7 @@
     // Reads: the message string passed in by the caller.
     // What the student sees: readable error text instead of a blank page.
     function showError(message) {
-      var errorEl = document.getElementById("error");
-      errorEl.hidden = false;
-      errorEl.textContent = message;
+      showNotice("error", message);
     }
   </script>
 </body>
