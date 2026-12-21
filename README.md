@@ -8,12 +8,12 @@ Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub
 
 ## 1. Purpose & Key Improvements Beyond the Starter App
 
-- **Who it is for:** Patients and their family caregivers or Substitute Decision-Makers (SDMs).
-- **Problem it addresses:** Health information is scattered across visits, medications, lab reports, and discharge notes—and caregivers often lack a clear, privacy-respecting way to review a patient's visit without full account sharing.
+- **Who it is for:** Patients and their caregivers or Substitute Decision-Makers (SDMs).
+- **Problem it addresses:** Health information is scattered across visits, medications, lab reports, and discharge notes. Caregivers often lack a clear, privacy-respecting way to review a patient's visit without full account sharing. This application was inspired by children of immigrant parents, who want to provide support during medical visits, but are not always aware of the full clinical picture.
 - **What users can do:**
   - **Patients** sign in to view a unified record (identity, safety banner, single-visit view, appointments, prescribed/dispensed/patient-reported medications, key vitals & lipids, grouped lab reports, health summary, visit notes) and manage caregiver permissions under **Manage Caregiver Access** (granting opt-in category access, editing, or revoking anytime per Ontario **PHIPA s. 18 & s. 19**).
   - **Caregivers** sign in with their name; if the patient granted access, Tandem loads only the permitted categories (**PHIPA s. 30(2)** data minimization). If not yet granted, Tandem directs them to ask the patient—or, if legally authorized under **PHIPA s. 23**, confirm Substitute Decision-Maker authority and **PHIPA s. 26** duty.
-  - **Accessibility & Sharing:** WCAG 2.0 Level AA compliant (Light, Higher Contrast, Dark Mode, Dark High-Contrast, `90%–160%` text size stepper, read-aloud summary, print, keyboard skip links) persisted across all pages, plus encrypted **SMART Health Link (SHL)** / QR sharing.
+  - **Accessibility & Sharing:** WCAG 2.0 Level AA compliant (Light, Higher Contrast, Dark Mode, Dark High-Contrast, `90%–160%` text size stepper, read-aloud summary, print, keyboard skip links) persisted across all pages, plus encrypted **SMART Health Link (SHL)** / QR sharing. This allows low-tech literacy individuals to navigate easily through the application.
 
 ---
 
