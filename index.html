@@ -2256,6 +2256,7 @@
       provenances: [],
       auditEvents: [],
       resourceMap: {},
+      searchStatus: {},
       consentFilter: { active: false, restrict: false, allowed: { medications: true, labs: true, visits: true }, summary: "" },
       sessionAudit: [],
       viewData: {
@@ -3534,7 +3535,7 @@
       var allowMedsFetch = isCategoryAllowed("medications");
       var allowLabsFetch = isCategoryAllowed("labs");
       var allowVisitsFetch = isCategoryAllowed("visits");
-      var emptySearch = function () { return Promise.resolve({ primary: [], included: [] }); };
+      var emptySearch = function () { return Promise.resolve({ ok: true, skippedByConsent: true, primary: [], included: [] }); };
 
       renderPatientIdentity(appState.patient);
       renderCapabilitySummary();
@@ -3546,7 +3547,7 @@
             function (bundle) { return { ok: true, bundle: bundle }; },
             function (error) { return { ok: false, error: error }; }
           )
-        : Promise.resolve({ ok: true, bundle: { entry: [] } });
+        : Promise.resolve({ ok: allowLabsFetch ? false : true, unsupported: allowLabsFetch, bundle: { entry: [] } });
 
       return Promise.all([
         obsTargetedPromise,
@@ -3567,6 +3568,19 @@
         safeSearch(client, "AuditEvent", "AuditEvent?patient=" + pid + "&_count=20")
       ]).then(function (results) {
         var obsOutcome = results[0];
+        appState.searchStatus = {
+          encounter: results[1],
+          appointment: results[2],
+          medicationRequest: results[3],
+          medicationDispense: results[4],
+          medicationStatement: results[5],
+          labObservation: results[6],
+          diagnosticReport: results[7],
+          condition: results[8],
+          allergy: results[9],
+          immunization: results[10],
+          document: results[11]
+        };
         appState.targetedObservations = obsOutcome.ok ? extractResources(obsOutcome.bundle, "Observation") : [];
         appState.encounters = results[1].primary;
         appState.appointments = results[2].primary;
@@ -3644,18 +3658,34 @@
         apptEl.textContent = "Hidden by permission";
         allergyEl.textContent = "Hidden by permission";
       } else {
-        var next = findNextAppointment();
-        apptEl.textContent = next ? (formatDisplayDate(next.start) || "Scheduled") : "None scheduled";
-        allergyEl.textContent = appState.allergies.length
-          ? appState.allergies.length + (appState.allergies.length === 1 ? " recorded" : " recorded")
-          : "None recorded";
+        var apptStatus = appState.searchStatus && appState.searchStatus.appointment;
+        if (apptStatus && !apptStatus.ok) {
+          apptEl.textContent = "Unavailable";
+        } else {
+          var next = findNextAppointment();
+          apptEl.textContent = next ? (formatDisplayDate(next.start) || "Scheduled") : "None scheduled";
+        }
+
+        var allergyStatus = appState.searchStatus && appState.searchStatus.allergy;
+        if (allergyStatus && !allergyStatus.ok) {
+          allergyEl.textContent = "Unavailable";
+        } else {
+          allergyEl.textContent = appState.allergies.length
+            ? appState.allergies.length + " recorded"
+            : "None on file";
+        }
       }
 
       if (!isCategoryAllowed("medications")) {
         medsEl.textContent = "Hidden by permission";
       } else {
-        var totalMeds = appState.medicationRequests.length + appState.medicationStatements.length;
-        medsEl.textContent = totalMeds + (totalMeds === 1 ? " medicine" : " medicines");
+        var medStatus = appState.searchStatus && appState.searchStatus.medicationRequest;
+        if (medStatus && !medStatus.ok && !appState.medicationRequests.length && !appState.medicationStatements.length) {
+          medsEl.textContent = "Unavailable";
+        } else {
+          var totalMeds = appState.medicationRequests.length + appState.medicationStatements.length;
+          medsEl.textContent = totalMeds + (totalMeds === 1 ? " medicine" : " medicines");
+        }
       }
     }
 
@@ -3955,11 +3985,22 @@
         return;
       }
 
+      var allergyStatus = appState.searchStatus && appState.searchStatus.allergy;
+      if (allergyStatus && !allergyStatus.ok) {
+        banner.className = "safety-banner";
+        badge.className = "badge badge-warn";
+        badge.textContent = "Allergy record unavailable";
+        text.textContent = allergyStatus.unsupported
+          ? "This server does not support AllergyIntolerance queries. Do not assume the patient has no allergies."
+          : "Could not load allergy records from the server. Missing data does not mean the patient has no allergies.";
+        return;
+      }
+
       if (!appState.allergies.length) {
         banner.className = "safety-banner";
         badge.className = "badge badge-ok";
-        badge.textContent = "No allergies recorded";
-        text.textContent = "No allergy records are on file in this sandbox.";
+        badge.textContent = "0 allergies on file";
+        text.textContent = "No allergy records were returned by this sandbox (verify directly with the patient or clinician).";
         return;
       }
 
@@ -4051,6 +4092,17 @@
     function renderAppointments() {
       var container = document.getElementById("appointments-body");
       container.textContent = "";
+
+      var apptStatus = appState.searchStatus && appState.searchStatus.appointment;
+      if (apptStatus && !apptStatus.ok) {
+        var unavail = document.createElement("p");
+        unavail.className = "muted";
+        unavail.textContent = apptStatus.unsupported
+          ? "Appointment records are not supported by this FHIR server."
+          : "Could not load appointment records from this FHIR server.";
+        container.appendChild(unavail);
+        return;
+      }
 
       if (!appState.appointments.length) {
         var empty = document.createElement("p");
@@ -4380,13 +4432,17 @@
       document.getElementById("summary-content").hidden = !visitsAllowed && !isCategoryAllowed("medications");
 
       if (visitsAllowed) {
+        var condStatus = appState.searchStatus && appState.searchStatus.condition;
+        var allergyStatus = appState.searchStatus && appState.searchStatus.allergy;
+        var immStatus = appState.searchStatus && appState.searchStatus.immunization;
+
         fillSummaryList("problems", appState.conditions, function (item) {
           var status = codeText(item.clinicalStatus);
           var onset = formatDisplayDate(item.onsetDateTime);
           return (codeText(item.code) || "Condition")
             + (status ? " — " + formatStatusLabel(status) : "")
             + (onset ? " (onset " + onset + ")" : "");
-        });
+        }, condStatus && !condStatus.ok ? "Condition records unavailable from this server." : undefined);
 
         fillSummaryList("allergies", appState.allergies, function (item) {
           var parts = [codeText(item.code) || "Allergy"];
@@ -4399,12 +4455,12 @@
           }).filter(Boolean).join("; ");
           if (reaction) parts.push("Reaction: " + reaction);
           return parts.join(" · ");
-        });
+        }, allergyStatus && !allergyStatus.ok ? "Allergy records unavailable from this server (do not assume no allergies)." : "0 allergy records returned by this sandbox.");
 
         fillSummaryList("immunizations", appState.immunizations, function (item) {
           var dateStr = formatDisplayDate(item.occurrenceDateTime);
           return (codeText(item.vaccineCode) || "Immunization") + (dateStr ? " (" + dateStr + ")" : "");
-        });
+        }, immStatus && !immStatus.ok ? "Immunization records unavailable from this server." : undefined);
       } else {
         fillSummaryList("problems", [], function () { return ""; }, "Hidden by permission rules");
         fillSummaryList("allergies", [], function () { return ""; }, "Hidden by permission rules");
@@ -4412,9 +4468,10 @@
       }
 
       if (isCategoryAllowed("medications")) {
+        var medStatus = appState.searchStatus && appState.searchStatus.medicationRequest;
         fillSummaryList("medications", appState.medicationRequests, function (item) {
           return medicationName(item, resolveResource(item.medicationReference));
-        });
+        }, medStatus && !medStatus.ok ? "Medication records unavailable from this server." : undefined);
       } else {
         fillSummaryList("medications", [], function () { return ""; }, "Hidden by permission rules");
       }

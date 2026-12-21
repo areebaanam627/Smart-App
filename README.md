@@ -1,31 +1,65 @@
-# SMART Patient App
+# Tandem — Patient & Caregiver SMART on FHIR App
 
-A patient-facing SMART on FHIR app for GitHub Pages. The patient signs in against the SMART Health IT R4 sandbox. The app builds an International Patient Summary from that record and can create a SMART Health Link for it.
+**Live App:** <https://areebaanam627.github.io/Smart-App/>  
+**Sign-In Entry:** <https://areebaanam627.github.io/Smart-App/launch.html>  
+**Health Check:** <https://areebaanam627.github.io/Smart-App/health.html>
 
-## Files
+Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub Pages (`index.html`, `launch.html`, `health.html`, `tandem-favicon.png`, `.nojekyll`).
 
-| File | Purpose |
+---
+
+## 1. Purpose & Key Improvements Beyond the Starter App
+
+- **Who it is for:** Patients and their family caregivers or Substitute Decision-Makers (SDMs).
+- **Problem it addresses:** Health information is scattered across visits, medications, lab reports, and discharge notes—and caregivers often lack a clear, privacy-respecting way to review a patient's visit without full account sharing.
+- **What users can do:**
+  - **Patients** sign in to view a unified record (identity, safety banner, single-visit view, appointments, prescribed/dispensed/patient-reported medications, key vitals & lipids, grouped lab reports, health summary, visit notes) and manage caregiver permissions under **Manage Caregiver Access** (granting opt-in category access, editing, or revoking anytime per Ontario **PHIPA s. 18 & s. 19**).
+  - **Caregivers** sign in with their name; if the patient granted access, Tandem loads only the permitted categories (**PHIPA s. 30(2)** data minimization). If not yet granted, Tandem directs them to ask the patient—or, if legally authorized under **PHIPA s. 23**, confirm Substitute Decision-Maker authority and **PHIPA s. 26** duty.
+  - **Accessibility & Sharing:** WCAG 2.0 Level AA compliant (Light, Higher Contrast, Dark Mode, Dark High-Contrast, `90%–160%` text size stepper, read-aloud summary, print, keyboard skip links) persisted across all pages, plus encrypted **SMART Health Link (SHL)** / QR sharing.
+
+---
+
+## 2. FHIR R4 Sandbox & Data Retrieval
+
+- **Sandbox:** SMART Health IT R4 (`https://launch.smarthealthit.org/v/r4/sim/.../fhir`)
+- **Core Clinical Resources:** `Patient`, `Encounter` (`_include=Encounter:service-provider&_include=Encounter:participant&_include=Encounter:location`), `Appointment`, `MedicationRequest` (`_include=MedicationRequest:medication`), `MedicationDispense`, `MedicationStatement`, `Medication`, `Observation` (targeted LOINC `8302-2`, `85354-9`/`55284-4`, `8480-6`, `8462-4`, `2085-9`, `13457-7` + `category=laboratory`), `DiagnosticReport`, `Condition`, `AllergyIntolerance`, `Immunization`, `DocumentReference`.
+- **Supporting Architecture Resources:** `RelatedPerson`, `Consent`, `Practitioner`, `PractitionerRole`, `Organization`, `Location`, `Provenance`, `AuditEvent`, `CapabilityStatement` (`metadata?_format=json`), and `Bundle` / `Composition` (for IPS & Visit Brief).
+- **How resources connect:** `loadAllData()` reads `Patient` and `CapabilityStatement` first. `loadClinicalData()` gates clinical searches by active caregiver `Consent` categories, resolves missing references in `resolveMissingReferences()`, and supports single-visit filtering (`selectEncounter()` querying `MedicationRequest?encounter=...`, `Observation?encounter=...`, `DiagnosticReport?encounter=...`, `DocumentReference?encounter=...` with date-window fallback).
+
+---
+
+## 3. SMART on FHIR Workflow & Settings
+
+| Setting | Implementation in Tandem |
 | --- | --- |
-| `index.html` | App home and OAuth redirect target. Shows an International Patient Summary and can create a SMART Health Link. |
-| `launch.html` | Patient standalone launch. Calls `FHIR.oauth2.authorize()`. |
-| `health.html` | Static hosting smoke check. |
-| `.nojekyll` | Serves the files as-is on GitHub Pages. |
-| `README.md` | Publishing instructions and how to sign in. |
+| **Launch type** | **Standalone launch** (also supports EHR launch when `?iss=` is supplied). Starts from `index.html` → `launch.html` (or directly `launch.html`). |
+| **FHIR server base URL (`iss`)** | Defaults to SMART Health IT R4 (`https://launch.smarthealthit.org/v/r4/sim/.../fhir`) or uses `?iss=` query param. `fhirclient@3.0.1` discovers `.well-known/smart-configuration` / `metadata` automatically. |
+| **Client ID** | `"my_web_app"` (public client ID identifying the app to the sandbox; not a secret or access token). |
+| **Scopes** | `launch/patient openid fhirUser` + `.read` scopes for all clinical/supporting resources above, plus `patient/RelatedPerson.write` and `patient/Consent.write` for recording/revoking PHIPA caregiver `Consent` directives. |
+| **Redirect URI** | `"index.html"` (relative to `launch.html`, resolving to `https://areebaanam627.github.io/Smart-App/index.html`; must match the authorization server's allowed redirect URI). |
+| **Starting authorization** | `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })` in `launch.html` (`startAuthorize()`). |
+| **Completing authorization** | `FHIR.oauth2.ready()` in `index.html` exchanges the authorization `code` for an access token, sets `client.patient.id`, and passes the authorized client to `loadAllData(client)`. |
 
-## Publish and verify
+---
 
-1. Put these files, including `.nojekyll`, at the root of a GitHub project repository and push them to `main`.
-2. In **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then **main** and **/(root)**. Save.
-3. After deployment, open `launch.html` and sign in as a patient. The app opens `index.html` and shows the summary sections. **Create health link** encrypts the summary, hosts it on the public [SHL demo API](https://api.vaxx.link), and shows a QR code you can scan right away.
+## 4. Accurate Presentation & Missing / Unavailable Data
 
-| Page | Default GitHub Pages URL |
-| --- | --- |
-| App, after sign-in | `https://<owner>.github.io/<repo>/` |
-| Health check | `https://<owner>.github.io/<repo>/health.html` |
-| Patient sign-in | `https://<owner>.github.io/<repo>/launch.html` |
+- **Defensive formatting:** `formatName()` handles missing `given` arrays and falls back to `text` or `"Not recorded"`. Missing observation values display `"Not recorded"`.
+- **Unavailable vs. Empty:** `appState.searchStatus` tracks `safeSearch()` and observation query outcomes. If `AllergyIntolerance` (or `Appointment`, `Condition`, `Immunization`, `MedicationRequest`, `Observation`) fails or is unsupported by the server, Tandem explicitly displays **"Allergy record unavailable"** / **"Do not assume the patient has no allergies"** rather than `"No allergies recorded"`.
 
-These URLs assume a project site with the default domain. A repository named `<owner>.github.io` publishes at `https://<owner>.github.io/`, with the file paths directly under that root. [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+---
 
-## Patient sign-in
+## 5. Responsible Development
 
-`launch.html` starts a standalone launch at the [SMART Health IT R4 sandbox](https://launch.smarthealthit.org/). The scope includes `patient/Patient.read` plus the summary resources (AllergyIntolerance, Condition, MedicationRequest, Immunization, Observation). The sandbox does not implement `Patient/$summary`, so `index.html` assembles the [International Patient Summary](https://hl7.org/fhir/uv/ips/) in the browser. **Create health link** encrypts that document and hosts it on the public [SHL demo API](https://api.vaxx.link), then builds a [SMART Health Link](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) you can scan in the [viewer](https://viewer.tcpdev.org/). [HL7 SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html)
+- **Synthetic data:** Uses only synthetic patient records from the public SMART Health IT R4 sandbox.
+- **Secret protection:** Static public client (`clientId: "my_web_app"`) with no client secrets, API keys, or tokens committed in the repository. Caregiver display preferences (`localStorage`) contain no PHI; OAuth tokens stay in `sessionStorage` and are cleared on sign-out.
+- **Limitations:** Client-side `Consent` enforcement and demo caregiver grant matching are educational simulations; production Canadian deployments require server-side consent enforcement and verified caregiver identity (IdP).
+
+---
+
+## 6. Requirement 6 — Kill the Clipboard (IPS, SMART Health Link & QR Code)
+
+- **What it shares:** Assembles a FHIR R4 `Bundle` (`type: "document"`) with a `Composition` containing either the patient's **Full Health Summary (IPS)** or a **Selected Single Visit** brief (obeying active caregiver `Consent` filters so restricted categories are excluded from shared bundles too).
+- **How it works:** `createHealthLink()` encrypts the JSON Bundle in the browser as a JWE (`jose@4.15.5`, `dir` + `A256GCM`), uploads the encrypted payload to `https://api.vaxx.link/api/shl`, and generates a `shlink:/` URL + scannable QR code (`qrcodejs@1.0.0`) that opens in <https://viewer.tcpdev.org/>.
+- **Why it helps:** Eliminates manual intake clipboards by letting patients or caregivers share verified medications, allergies, conditions, and lab results in one scan.
+- **Planned improvements:** Passcode-protected SHLs (`flag: "P"`), configurable SHL expiration, and server-native `$summary` support when connected EHRs implement it.
