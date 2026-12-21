@@ -129,41 +129,76 @@
       top: 0;
       z-index: 20;
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      padding: 0.6rem 0.65rem;
-      margin: 0 -0.65rem 1.2rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem 0.85rem;
+      padding: 0.6rem 0.7rem;
+      margin: 0 -0.7rem 1.2rem;
       background-color: var(--bg);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 2px 6px rgba(21, 32, 43, 0.06);
     }
 
-    section.card[id] {
-      scroll-margin-top: 5.25rem;
+    .jump-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      flex: 1 1 auto;
     }
 
-    @media (max-width: 640px) {
-      .jump-nav {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+    .jump-nav-dropdown {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .jump-nav-dropdown label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .jump-nav-dropdown select {
+      min-height: 2.5rem;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.94rem;
+    }
+
+    .jump-signout-btn {
+      flex: 0 0 auto;
+      min-height: 2.45rem;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+
+    section.card[id] {
+      scroll-margin-top: 5.5rem;
+    }
+
+    @media (max-width: 760px) {
+      .jump-nav-links {
+        display: none;
       }
 
-      .jump-nav a {
-        flex: 0 0 auto;
+      .jump-nav-dropdown {
+        display: flex;
       }
 
       section.card[id] {
-        scroll-margin-top: 4rem;
+        scroll-margin-top: 4.5rem;
       }
     }
 
-    .jump-nav a {
+    .jump-nav-links a {
       display: inline-flex;
       align-items: center;
       min-height: 2.35rem;
-      padding: 0.3rem 0.75rem;
-      font-size: 0.9rem;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--accent);
       background-color: var(--surface);
@@ -172,7 +207,7 @@
       text-decoration: none;
     }
 
-    .jump-nav a:hover {
+    .jump-nav-links a:hover {
       background-color: var(--accent-soft);
       border-color: var(--accent);
     }
@@ -1178,15 +1213,32 @@
         <p id="caregiver-save-note" class="notice notice-warn" role="status" hidden></p>
 
         <nav class="jump-nav" aria-label="Record sections">
-          <a href="#identity-section">Patient</a>
-          <a href="#visit-section">Visit view</a>
-          <a href="#appointments-section">Appointments</a>
-          <a href="#medications-section">Medicines</a>
-          <a href="#results-section">Tests &amp; labs</a>
-          <a href="#summary-section">Health summary</a>
-          <a href="#notes-section">Visit notes</a>
-          <a href="#shl-section">Share link</a>
-          <a href="#caregiver-section">Privacy &amp; access</a>
+          <div class="jump-nav-links">
+            <a href="#identity-section">Patient</a>
+            <a href="#visit-section">Visit view</a>
+            <a href="#appointments-section">Appointments</a>
+            <a href="#medications-section">Medicines</a>
+            <a href="#results-section">Tests &amp; labs</a>
+            <a href="#summary-section">Health summary</a>
+            <a href="#notes-section">Visit notes</a>
+            <a href="#shl-section">Share link</a>
+            <a href="#caregiver-section">Privacy &amp; access</a>
+          </div>
+          <div class="jump-nav-dropdown">
+            <label for="section-jump-select">Jump to:</label>
+            <select id="section-jump-select">
+              <option value="#identity-section">Patient</option>
+              <option value="#visit-section">Visit view</option>
+              <option value="#appointments-section">Appointments</option>
+              <option value="#medications-section">Medicines</option>
+              <option value="#results-section">Tests &amp; labs</option>
+              <option value="#summary-section">Health summary</option>
+              <option value="#notes-section">Visit notes</option>
+              <option value="#shl-section">Share link</option>
+              <option value="#caregiver-section">Privacy &amp; access</option>
+            </select>
+          </div>
+          <a href="./" id="sign-out" class="button button-secondary jump-signout-btn">Sign out</a>
         </nav>
 
         <div id="at-a-glance" class="glance-grid" aria-label="Quick overview">
@@ -1546,19 +1598,11 @@
             </div>
           </details>
         </section>
-
-        <div class="record-footer">
-          <div style="display: flex; flex-wrap: wrap; gap: 0.7rem;">
-            <a href="./" id="sign-out" class="button button-secondary">Sign out</a>
-            <a href="#top" class="button button-secondary">Back to top</a>
-          </div>
-          <span class="section-note">Signing out clears your session and activity log.</span>
-        </div>
       </div>
     </main>
 
     <footer class="page-footer">
-      <p>SMART Health IT R4 sandbox app. Patients get read-only access to their record; caregivers confirm permission before viewing records.</p>
+      <p>SMART Health IT R4 sandbox app. Patients get read-only access to their record; caregivers confirm permission before viewing records. Signing out clears your session and activity log.</p>
     </footer>
 
     <a href="#top" id="floating-top-btn" class="button button-primary floating-top-btn" aria-label="Back to top" hidden>↑ Top</a>
@@ -1674,6 +1718,20 @@
     document.getElementById("encounter-select").addEventListener("change", function (event) {
       selectEncounter(event.target.value);
     });
+
+    var sectionJumpSelect = document.getElementById("section-jump-select");
+    if (sectionJumpSelect) {
+      sectionJumpSelect.addEventListener("change", function (event) {
+        var targetId = String(event.target.value || "").replace(/^#/, "");
+        if (!targetId) return;
+        var target = document.getElementById(targetId);
+        if (target) {
+          if (target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+          if (target.focus) target.focus({ preventScroll: true });
+        }
+      });
+    }
 
     document.getElementById("share").addEventListener("click", function () {
       if (!appState.patient) return;
