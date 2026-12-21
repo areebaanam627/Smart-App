@@ -701,9 +701,9 @@
         + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
         + "/fhir";
 
-      var scopes = isCaregiver
-        ? BASE_SCOPES.concat(CAREGIVER_CONSENT_SCOPES)
-        : BASE_SCOPES;
+      // Both Patient (PHIPA s. 18 Manage Caregiver Access) and Caregiver (PHIPA s. 23 SDM)
+      // sessions may record RelatedPerson + Consent; all clinical resources remain read-only.
+      var scopes = BASE_SCOPES.concat(CAREGIVER_CONSENT_SCOPES);
 
       FHIR.oauth2.authorize({
         clientId: "my_web_app",
