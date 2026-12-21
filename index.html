@@ -2705,7 +2705,7 @@
       var listEl = document.getElementById("patient-grants-list");
       var emptyEl = document.getElementById("patient-grants-empty");
       if (!listEl || !emptyEl) return;
-      clearNode(listEl);
+      while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
 
       var grants = readCaregiverGrants(appState.patientId).filter(function (g) {
         return g && g.status === "active";
