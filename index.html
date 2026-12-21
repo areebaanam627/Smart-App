@@ -3392,8 +3392,14 @@
         }
       };
 
-      if (relatedPersonRef) {
+      var isSdmConsent = /Substitute Decision-Maker/i.test(basisText);
+      if (isSdmConsent && relatedPersonRef) {
         consent.performer = [{ reference: relatedPersonRef }];
+      } else {
+        consent.performer = [{ reference: "Patient/" + patientId }];
+      }
+
+      if (relatedPersonRef) {
         consent.provision.actor = [{
           role: {
             coding: [{
@@ -4485,14 +4491,42 @@
       }).slice(0, 5);
 
       renderListItems("consents-list", recentConsents, "No restricting Consent resource found on this server; showing data permitted by your sign-in scopes.", function (c) {
-        var grantor = (c.performer || []).map(resolveDisplay).filter(Boolean).join(", ");
         var period = c.provision && c.provision.period ? formatPeriod(c.provision.period) : "Not specified";
         var cats = (c.category || []).map(codeText).filter(Boolean).join(", ");
+        var policyText = (c.policyRule && c.policyRule.text) || codeText(c.scope) || "";
+        var isSdm = /Substitute Decision-Maker/i.test(policyText);
+
+        var actors = (c.provision && Array.isArray(c.provision.actor))
+          ? c.provision.actor.map(function (a) { return resolveDisplay(a && a.reference); }).filter(Boolean)
+          : [];
+        var recipient = actors.join(", ");
+
+        var performers = (c.performer || []).map(function (p) {
+          if (p && p.reference === "Patient/" + appState.patientId) {
+            return appState.role === "patient" ? "You (Patient)" : formatName(appState.patient);
+          }
+          return resolveDisplay(p);
+        }).filter(Boolean);
+        var grantor = performers.join(", ");
+
+        var detailParts = ["Effective: " + period];
+        if (isSdm) {
+          detailParts.push("Authorized by: " + (grantor || recipient || "Substitute Decision-Maker") + " (SDM)");
+        } else {
+          if (recipient) detailParts.push("Granted to: " + recipient);
+          // Avoid repeating the caregiver as grantor on older sandbox Consent records where performer === actor
+          if (grantor && grantor !== recipient) {
+            detailParts.push("Granted by: " + grantor);
+          } else {
+            detailParts.push("Granted by: " + (appState.role === "patient" ? "You (Patient)" : formatName(appState.patient)));
+          }
+        }
+
         return {
           title: cats || codeText(c.scope) || "Consent directive",
           badgeText: c.status ? formatStatusLabel(c.status) : "",
           badgeClass: c.status === "active" ? "badge-ok" : "badge",
-          detail: ["Effective: " + period, grantor ? "Granted by: " + grantor : ""].filter(Boolean).join(" · ")
+          detail: detailParts.join(" · ")
         };
       });
 
