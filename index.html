@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tandem | Patient &amp; Caregiver Health Companion</title>
-  <link rel="icon" type="image/png" href="./tandem-favicon.png?v=2">
-  <link rel="apple-touch-icon" href="./tandem-favicon.png?v=2">
+  <link rel="icon" type="image/png" href="./tandem-favicon.png?v=3">
+  <link rel="apple-touch-icon" href="./tandem-favicon.png?v=3">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
@@ -1512,7 +1512,7 @@
     <header class="page-header">
       <div class="header-title-wrap">
         <div class="brand-lockup">
-          <img src="./tandem-favicon.png?v=2" alt="" class="brand-logo" width="48" height="48">
+          <img src="./tandem-favicon.png?v=3" alt="" class="brand-logo" width="48" height="48">
           <div>
             <h1 class="brand-wordmark">Tandem</h1>
             <p class="page-subtitle">Shared care, moving together.</p>
@@ -2866,7 +2866,8 @@
       if (nameErrEl) { nameErrEl.hidden = true; nameErrEl.textContent = ""; }
     }
 
-    // Renders the list of caregivers authorized by the signed-in patient, with Edit and Revoke Access buttons.
+    // Renders the 5 most recent caregivers authorized by the signed-in patient, with Edit and Revoke Access buttons.
+    // All active grants remain stored so adding more caregivers and caregiver lookup continue working seamlessly.
     function renderPatientGrantsList() {
       var listEl = document.getElementById("patient-grants-list");
       var emptyEl = document.getElementById("patient-grants-empty");
@@ -2877,10 +2878,26 @@
         return g && g.status === "active";
       });
 
-      emptyEl.hidden = grants.length > 0;
-      if (!grants.length) return;
+      grants.sort(function (a, b) {
+        var ta = Date.parse((a && (a.createdAt || (a.period && a.period.start))) || "") || 0;
+        var tb = Date.parse((b && (b.createdAt || (b.period && b.period.start))) || "") || 0;
+        return tb - ta;
+      });
 
-      grants.forEach(function (grant) {
+      if (!grants.length) {
+        emptyEl.textContent = "You have not granted access to any caregivers yet.";
+        emptyEl.hidden = false;
+        return;
+      }
+
+      if (grants.length > 5) {
+        emptyEl.textContent = "Showing the 5 most recent of " + grants.length + " active caregivers.";
+        emptyEl.hidden = false;
+      } else {
+        emptyEl.hidden = true;
+      }
+
+      grants.slice(0, 5).forEach(function (grant) {
         var li = document.createElement("li");
         li.className = "record-item";
 
@@ -4444,7 +4461,13 @@
     // Reads: supporting resource arrays and appState.resourceMap.
     // What the user sees: transparent caregiver, consent, facility, source, and access audit information.
     function renderCaregiverSection() {
-      renderListItems("related-persons-list", appState.relatedPersons, "No caregiver RelatedPerson records found on this sandbox.", function (rp) {
+      var recentCaregivers = (appState.relatedPersons || []).slice().sort(function (a, b) {
+        var ta = Date.parse((a && ((a.period && a.period.start) || (a.meta && a.meta.lastUpdated))) || "") || 0;
+        var tb = Date.parse((b && ((b.period && b.period.start) || (b.meta && b.meta.lastUpdated))) || "") || 0;
+        return tb - ta;
+      }).slice(0, 5);
+
+      renderListItems("related-persons-list", recentCaregivers, "No caregiver RelatedPerson records found on this sandbox.", function (rp) {
         var rel = (rp.relationship || []).map(codeText).filter(Boolean).join(", ");
         var period = formatPeriod(rp.period);
         return {
@@ -4455,7 +4478,13 @@
         };
       });
 
-      renderListItems("consents-list", appState.consents, "No restricting Consent resource found on this server; showing data permitted by your sign-in scopes.", function (c) {
+      var recentConsents = (appState.consents || []).slice().sort(function (a, b) {
+        var ta = Date.parse((a && (a.dateTime || (a.provision && a.provision.period && a.provision.period.start) || (a.meta && a.meta.lastUpdated))) || "") || 0;
+        var tb = Date.parse((b && (b.dateTime || (b.provision && b.provision.period && b.provision.period.start) || (b.meta && b.meta.lastUpdated))) || "") || 0;
+        return tb - ta;
+      }).slice(0, 5);
+
+      renderListItems("consents-list", recentConsents, "No restricting Consent resource found on this server; showing data permitted by your sign-in scopes.", function (c) {
         var grantor = (c.performer || []).map(resolveDisplay).filter(Boolean).join(", ");
         var period = c.provision && c.provision.period ? formatPeriod(c.provision.period) : "Not specified";
         var cats = (c.category || []).map(codeText).filter(Boolean).join(", ");
