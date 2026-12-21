@@ -1500,45 +1500,23 @@
               </div>
             </div>
 
-            <fieldset style="border: 0; padding: 0; margin: 0 0 0.85rem;">
-              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem;">
-                <legend id="consent-categories-legend" style="font-weight: 700; margin: 0;">Select Information Needed for Care Support (Opt-In)</legend>
-                <button type="button" id="consent-select-all-btn" class="button button-secondary" style="min-height: 2.2rem; padding: 0.25rem 0.75rem; font-size: 0.86rem;">Select All Categories</button>
-              </div>
-              <p class="section-note" style="margin-bottom: 0.45rem;">Only the categories checked below will be requested from the health record server.</p>
-              <div class="checkbox-list">
-                <label class="checkbox-item">
-                  <input type="checkbox" id="consent-allow-meds">
-                  <span><strong>Medicines</strong> — prescribed, picked up at the pharmacy, and reported by the patient</span>
-                </label>
-                <label class="checkbox-item">
-                  <input type="checkbox" id="consent-allow-labs">
-                  <span><strong>Lab Tests &amp; Measurements</strong> — blood work, height, blood pressure, and cholesterol</span>
-                </label>
-                <label class="checkbox-item">
-                  <input type="checkbox" id="consent-allow-visits">
-                  <span><strong>Visits, Appointments &amp; Health History</strong> — past visits, conditions, allergies, vaccines, and visit notes</span>
-                </label>
-              </div>
-            </fieldset>
-
-            <div class="field" style="max-width: 24rem; margin-bottom: 1rem;">
-              <label for="consent-duration">How Long Should This Access Last?</label>
-              <select id="consent-duration">
-                <option value="1" selected>Today only (until sign out)</option>
-                <option value="30">30 days</option>
-                <option value="90">90 days</option>
-                <option value="365">1 year</option>
+            <div class="field" style="max-width: 30rem; margin-bottom: 1rem;">
+              <label for="consent-sdm-basis">Basis of Substitute Decision-Maker Authority (PHIPA s. 23)</label>
+              <select id="consent-sdm-basis">
+                <option value="Power of Attorney for Personal Care">Attorney for Personal Care (Power of Attorney)</option>
+                <option value="Court-Appointed Guardian of the Person">Court-Appointed Guardian of the Person</option>
+                <option value="Parent or Custodial Guardian (Child Under 16)">Parent or Custodial Guardian (Child Under 16)</option>
+                <option value="HCCA Hierarchy Relative (Patient Incapable)">Spouse, Partner, or Family Member (HCCA Hierarchy — Patient Incapable)</option>
               </select>
             </div>
 
             <label class="checkbox-item" style="margin-bottom: 1rem;">
               <input type="checkbox" id="consent-confirm-check" aria-required="true">
-              <span id="consent-confirm-label">I confirm I am legally authorized as this patient's Substitute Decision-Maker under PHIPA s. 23, am acting in their best interest, and understand this permission can be changed or withdrawn at any time.</span>
+              <span id="consent-confirm-label">I confirm I am legally authorized as this patient's Substitute Decision-Maker under PHIPA s. 23, will act in accordance with their prior capable wishes or best interest (PHIPA s. 26), and am viewing this record only to support their care.</span>
             </label>
 
             <div class="action-group">
-              <button type="submit" id="consent-agree-btn" class="button button-primary">Confirm SDM Authority &amp; Open Record</button>
+              <button type="submit" id="consent-agree-btn" class="button button-primary">Confirm SDM Authority &amp; Open Full Record</button>
               <button type="button" id="consent-cancel-btn" class="button button-secondary">Cancel &amp; Sign Out</button>
             </div>
           </form>
@@ -1548,10 +1526,7 @@
       <div id="record" hidden>
         <div id="caregiver-mode-banner" class="caregiver-banner" role="region" aria-label="Caregiver mode status" hidden>
           <span id="caregiver-mode-text">Caregiver view active.</span>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
-            <button type="button" id="edit-consent-btn" class="button button-secondary" style="min-height: 2.3rem; padding: 0.35rem 0.85rem; font-size: 0.9rem;">Change Permission</button>
-            <button type="button" id="revoke-consent-btn" class="button button-secondary" style="min-height: 2.3rem; padding: 0.35rem 0.85rem; font-size: 0.9rem;">Withdraw Permission &amp; Sign Out</button>
-          </div>
+          <button type="button" id="revoke-consent-btn" class="button button-secondary" style="min-height: 2.3rem; padding: 0.35rem 0.85rem; font-size: 0.9rem;">Sign Out</button>
         </div>
 
         <p id="caregiver-save-note" class="notice notice-warn" role="status" hidden></p>
@@ -2179,22 +2154,14 @@
         var sdmWrap = document.getElementById("sdm-consent-wrap");
         if (sdmWrap) {
           sdmWrap.hidden = false;
-          var medsBox = document.getElementById("consent-allow-meds");
-          if (medsBox && medsBox.focus) medsBox.focus();
+          var basisSel = document.getElementById("consent-sdm-basis");
+          if (basisSel && basisSel.focus) basisSel.focus();
         }
       });
     }
 
     document.getElementById("consent-gate-form").addEventListener("submit", handleGrantCaregiverConsent);
     document.getElementById("revoke-consent-btn").addEventListener("click", handleRevokeCaregiverConsent);
-
-    var editConsentBtn = document.getElementById("edit-consent-btn");
-    if (editConsentBtn) {
-      editConsentBtn.addEventListener("click", function () {
-        stopSpeaking();
-        showCaregiverConsentGate(true);
-      });
-    }
 
     var cgEditBtn = document.getElementById("consent-cg-edit-btn");
     if (cgEditBtn) {
@@ -2205,15 +2172,6 @@
         if (summaryBar) summaryBar.hidden = true;
         var nameInput = document.getElementById("consent-cg-name");
         if (nameInput && nameInput.focus) nameInput.focus();
-      });
-    }
-
-    var selectAllBtn = document.getElementById("consent-select-all-btn");
-    if (selectAllBtn) {
-      selectAllBtn.addEventListener("click", function () {
-        document.getElementById("consent-allow-meds").checked = true;
-        document.getElementById("consent-allow-labs").checked = true;
-        document.getElementById("consent-allow-visits").checked = true;
       });
     }
 
@@ -2972,8 +2930,8 @@
     }
 
     // Displays the Caregiver Access gate when no patient-granted permission exists for the caregiver,
-    // directing them to ask the patient to grant access or use the PHIPA s. 23 SDM path if legally authorized.
-    function showCaregiverConsentGate(isEditing) {
+    // directing them to ask the patient to grant access or confirm PHIPA s. 23 SDM authority.
+    function showCaregiverConsentGate() {
       var patientName = formatName(appState.patient);
       var nameInput = document.getElementById("consent-cg-name");
       var nameErr = document.getElementById("consent-cg-name-error");
@@ -2991,19 +2949,16 @@
       var savedRelLabel = (appState.caregiverInfo && appState.caregiverInfo.relationshipLabel) || "Caregiver";
       var cgDisplay = savedName || "you";
 
-      if (headingEl) {
-        headingEl.textContent = isEditing ? "Update Substitute Decision-Maker Permission" : "Caregiver Access Not Yet Granted";
-      }
+      if (headingEl) headingEl.textContent = "Caregiver Access Not Yet Granted";
 
-      document.getElementById("consent-gate-intro").textContent = isEditing
-        ? "Review or update your Substitute Decision-Maker access for " + patientName + "."
-        : patientName + " has not granted caregiver access to \"" + cgDisplay + "\" yet.";
+      document.getElementById("consent-gate-intro").textContent =
+        patientName + " has not granted caregiver access to \"" + cgDisplay + "\" yet.";
 
       if (noGrantText) {
         noGrantText.textContent = "Ask " + patientName + " to sign in to their Patient Portal, open Manage Caregiver Access, and add \"" + cgDisplay + "\" with the categories they want to share. Then sign in again as a Caregiver.";
       }
-      if (noGrantBox) noGrantBox.hidden = Boolean(isEditing);
-      if (sdmWrap) sdmWrap.hidden = !isEditing;
+      if (noGrantBox) noGrantBox.hidden = false;
+      if (sdmWrap) sdmWrap.hidden = true;
 
       nameInput.value = savedName;
       relSelect.value = savedRelCode;
@@ -3034,23 +2989,9 @@
         inputsWrap.hidden = false;
       }
 
-      var catLegend = document.getElementById("consent-categories-legend");
-      if (catLegend) {
-        catLegend.textContent = "What Information Do You Need to View for " + patientName + "? (Opt-In)";
-      }
       var confirmLabel = document.getElementById("consent-confirm-label");
       if (confirmLabel) {
-        confirmLabel.textContent = "I confirm I am legally authorized as " + patientName + "'s Substitute Decision-Maker under PHIPA s. 23, am acting in their best interest, and understand this permission can be changed or withdrawn at any time.";
-      }
-
-      if (isEditing && appState.consentFilter && appState.consentFilter.allowed) {
-        document.getElementById("consent-allow-meds").checked = appState.consentFilter.allowed.medications !== false;
-        document.getElementById("consent-allow-labs").checked = appState.consentFilter.allowed.labs !== false;
-        document.getElementById("consent-allow-visits").checked = appState.consentFilter.allowed.visits !== false;
-      } else {
-        document.getElementById("consent-allow-meds").checked = false;
-        document.getElementById("consent-allow-labs").checked = false;
-        document.getElementById("consent-allow-visits").checked = false;
+        confirmLabel.textContent = "I confirm I am legally authorized as " + patientName + "'s Substitute Decision-Maker under PHIPA s. 23, will act in accordance with their prior capable wishes or best interest (PHIPA s. 26), and am viewing this record only to support their care.";
       }
 
       document.getElementById("consent-confirm-check").checked = false;
@@ -3059,17 +3000,11 @@
       document.getElementById("caregiver-consent-gate").hidden = false;
 
       var backBtn = document.getElementById("consent-back-signin-btn");
-      if (!isEditing && backBtn && backBtn.focus) {
-        backBtn.focus();
-      } else if (savedName) {
-        document.getElementById("consent-allow-meds").focus();
-      } else {
-        nameInput.focus();
-      }
+      if (backBtn && backBtn.focus) backBtn.focus();
     }
 
-    // Validates Substitute Decision-Maker (PHIPA s. 23) inputs, creates FHIR RelatedPerson + Consent resources,
-    // and opens the record with only the selected categories fetched.
+    // Validates Substitute Decision-Maker (PHIPA s. 23 & s. 26) attestation, records RelatedPerson + Consent
+    // for audit transparency, and opens the full patient record.
     function handleGrantCaregiverConsent(event) {
       event.preventDefault();
       var errEl = document.getElementById("consent-gate-error");
@@ -3102,28 +3037,19 @@
       var relCode = relSelect.value;
       var relLabel = relOpt ? relOpt.textContent : "Legal guardian / Power of attorney";
 
-      var consentBasis = "sdm_authority";
-      var consentBasisLabel = "Substitute Decision-Maker (PHIPA s. 23)";
-
-      var allowMeds = document.getElementById("consent-allow-meds").checked;
-      var allowLabs = document.getElementById("consent-allow-labs").checked;
-      var allowVisits = document.getElementById("consent-allow-visits").checked;
+      var sdmBasisEl = document.getElementById("consent-sdm-basis");
+      var sdmBasis = (sdmBasisEl && sdmBasisEl.value) || "Power of Attorney for Personal Care";
       var confirmed = document.getElementById("consent-confirm-check").checked;
-      var days = Number(document.getElementById("consent-duration").value) || 1;
-
-      if (!allowMeds && !allowLabs && !allowVisits) {
-        errEl.textContent = "Please select at least one category of information to view, or click Cancel & Sign Out.";
-        errEl.hidden = false;
-        document.getElementById("consent-allow-meds").focus();
-        return;
-      }
 
       if (!confirmed) {
-        errEl.textContent = "Please check the box confirming your Substitute Decision-Maker authority under PHIPA s. 23.";
+        errEl.textContent = "Please check the box confirming your Substitute Decision-Maker authority under PHIPA s. 23 and duty under s. 26.";
         errEl.hidden = false;
         document.getElementById("consent-confirm-check").focus();
         return;
       }
+
+      var consentBasis = "sdm_authority";
+      var consentBasisLabel = "Substitute Decision-Maker — " + sdmBasis + " (PHIPA s. 23)";
 
       var caregiverInfo = {
         name: cgName,
@@ -3135,15 +3061,15 @@
       appState.caregiverInfo = caregiverInfo;
 
       var startDate = new Date();
-      var endDate = new Date(startDate.getTime() + days * 86400000);
+      var endDate = new Date(startDate.getTime() + 86400000);
       var period = { start: startDate.toISOString(), end: endDate.toISOString() };
-      var allowedFlags = { medications: allowMeds, labs: allowLabs, visits: allowVisits };
+      var allowedFlags = { medications: true, labs: true, visits: true };
 
       var agreeBtn = document.getElementById("consent-agree-btn");
       var cancelBtn = document.getElementById("consent-cancel-btn");
       agreeBtn.disabled = true;
       cancelBtn.disabled = true;
-      agreeBtn.textContent = "Saving permission…";
+      agreeBtn.textContent = "Recording SDM authority…";
 
       var relatedPersonResource = buildRelatedPersonResource(appState.patientId, caregiverInfo, period);
 
@@ -3158,7 +3084,7 @@
             consent: result.consent,
             fallbackNote: result.fallbackNote
           });
-          logSessionAudit("CONSENT", (result.fallbackNote ? "Session-only consent (" : "Created active Consent (") + consentBasisLabel + ")");
+          logSessionAudit("CONSENT", "SDM access attested (" + consentBasisLabel + ")");
           document.getElementById("caregiver-consent-gate").hidden = true;
           return loadClinicalData(appState.client, result.fallbackNote);
         })
@@ -3169,7 +3095,7 @@
         .then(function () {
           agreeBtn.disabled = false;
           cancelBtn.disabled = false;
-          agreeBtn.textContent = "Confirm SDM Authority & Open Record";
+          agreeBtn.textContent = "Confirm SDM Authority & Open Full Record";
         });
     }
 
@@ -3375,7 +3301,6 @@
 
       var cgBanner = document.getElementById("caregiver-mode-banner");
       var cgNote = document.getElementById("caregiver-save-note");
-      var editBtn = document.getElementById("edit-consent-btn");
       var revokeBtn = document.getElementById("revoke-consent-btn");
       if (appState.role === "caregiver") {
         var cgLabel = (appState.caregiverInfo && appState.caregiverInfo.name) || "Caregiver";
@@ -3387,8 +3312,7 @@
           : "";
         document.getElementById("caregiver-mode-text").textContent =
           "Caregiver View: " + cgLabel + " helping " + formatName(appState.patient) + " (" + relLabel + ") — " + basisBadge + expSuffix + ".";
-        if (editBtn) editBtn.hidden = Boolean(isPatientGranted);
-        if (revokeBtn) revokeBtn.textContent = isPatientGranted ? "Sign Out" : "Withdraw Permission & Sign Out";
+        if (revokeBtn) revokeBtn.textContent = isPatientGranted ? "Sign Out" : "End SDM Session & Sign Out";
         cgBanner.hidden = false;
         if (caregiverFallbackNote) {
           cgNote.textContent = caregiverFallbackNote;
