@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tandem | Patient &amp; Caregiver Health Companion</title>
-  <link rel="icon" type="image/png" href="./tandem-favicon.png">
-  <link rel="apple-touch-icon" href="./tandem-favicon.png">
+  <link rel="icon" type="image/png" href="./tandem-favicon.png?v=2">
+  <link rel="apple-touch-icon" href="./tandem-favicon.png?v=2">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
@@ -25,16 +25,16 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f7f9;
+      --bg: #f3f7f5;
       --surface: #ffffff;
-      --surface-subtle: #eff4f7;
-      --border: #d0dce5;
-      --border-strong: #92a7b8;
-      --text: #15202b;
-      --text-muted: #465767;
-      --accent: #0e5a72;
-      --accent-hover: #094153;
-      --accent-soft: #e6f2f6;
+      --surface-subtle: #edf3f0;
+      --border: #cddbd4;
+      --border-strong: #7b968a;
+      --text: #13221c;
+      --text-muted: #425950;
+      --accent: #14533c;
+      --accent-hover: #0e3d2c;
+      --accent-soft: #e4f2eb;
       --btn-primary-text: #ffffff;
       --ok-bg: #ebf6ee;
       --ok-border: #2a7848;
@@ -47,7 +47,7 @@
       --error-text: #731a1a;
       --radius: 0.75rem;
       --radius-sm: 0.5rem;
-      --shadow: 0 1px 2px rgba(21, 32, 43, 0.06);
+      --shadow: 0 1px 2px rgba(19, 34, 28, 0.06);
     }
 
     *, *::before, *::after {
@@ -831,17 +831,17 @@
     /* Accessibility themes: Dark Mode & Higher Contrast (all pairs >= 4.5:1 WCAG 2.0 AA) */
     html.dark-mode {
       color-scheme: dark;
-      --bg: #0f1720;
-      --surface: #182330;
-      --surface-subtle: #202f40;
-      --border: #3a4f66;
-      --border-strong: #6e88a3;
-      --text: #f1f5f9;
-      --text-muted: #c2d1e0;
-      --accent: #6ecae6;
-      --accent-hover: #93daf0;
-      --accent-soft: #173344;
-      --btn-primary-text: #0b141c;
+      --bg: #0e1714;
+      --surface: #15231e;
+      --surface-subtle: #1d3029;
+      --border: #314b41;
+      --border-strong: #78998c;
+      --text: #edf5f1;
+      --text-muted: #b4c9c0;
+      --accent: #6fd3a7;
+      --accent-hover: #90e0bc;
+      --accent-soft: #123326;
+      --btn-primary-text: #071a12;
       --ok-bg: #133524;
       --ok-border: #52b788;
       --ok-text: #b7f0d0;
@@ -857,28 +857,28 @@
     html.high-contrast {
       --bg: #ffffff;
       --surface: #ffffff;
-      --surface-subtle: #f2f2f2;
+      --surface-subtle: #f2f5f3;
       --border: #000000;
       --border-strong: #000000;
       --text: #000000;
       --text-muted: #1a1a1a;
-      --accent: #003366;
-      --accent-hover: #001f3f;
-      --accent-soft: #e8eef5;
+      --accent: #0b3b29;
+      --accent-hover: #07281c;
+      --accent-soft: #ddf0e6;
       --btn-primary-text: #ffffff;
     }
 
     html.dark-mode.high-contrast {
       --bg: #000000;
-      --surface: #000000;
-      --surface-subtle: #111111;
-      --border: #ffffff;
+      --surface: #0a120f;
+      --surface-subtle: #13211c;
+      --border: #c2d9cf;
       --border-strong: #ffffff;
       --text: #ffffff;
-      --text-muted: #f0f0f0;
-      --accent: #7dd3fc;
-      --accent-hover: #bae6fd;
-      --accent-soft: #0f2537;
+      --text-muted: #e0f0e9;
+      --accent: #82f0be;
+      --accent-hover: #b2f7d7;
+      --accent-soft: #0c2e20;
       --btn-primary-text: #000000;
     }
 
@@ -1365,7 +1365,7 @@
       border-radius: 0.7rem;
       flex: 0 0 auto;
       display: block;
-      box-shadow: 0 3px 10px rgba(14, 90, 114, 0.22);
+      box-shadow: 0 3px 10px rgba(20, 83, 60, 0.24);
     }
 
     .brand-wordmark {
@@ -1378,20 +1378,20 @@
     }
 
     .page-subtitle {
-      margin: 0.25rem 0 0;
+      margin: 0.22rem 0 0;
       font-size: 0.96rem;
       color: var(--text-muted);
-      max-width: 38rem;
+      max-width: 34rem;
     }
 
     .card {
       border-radius: 0.9rem;
-      box-shadow: 0 2px 8px rgba(21, 32, 43, 0.05), 0 1px 2px rgba(21, 32, 43, 0.04);
+      box-shadow: 0 2px 8px rgba(19, 34, 28, 0.05), 0 1px 2px rgba(19, 34, 28, 0.04);
       transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
     details.section-card[open] {
-      box-shadow: 0 6px 20px rgba(21, 32, 43, 0.07), 0 1px 3px rgba(21, 32, 43, 0.04);
+      box-shadow: 0 6px 20px rgba(19, 34, 28, 0.07), 0 1px 3px rgba(19, 34, 28, 0.04);
     }
 
     summary.section-summary {
@@ -1410,35 +1410,54 @@
 
     .jump-nav {
       border-radius: 0.85rem;
-      padding: 0.55rem 0.75rem;
+      padding: 0.6rem 0.75rem;
       margin: 0 0 1.25rem;
       background-color: var(--surface);
       border: 1px solid var(--border);
-      box-shadow: 0 4px 14px rgba(21, 32, 43, 0.07);
+      box-shadow: 0 4px 14px rgba(19, 34, 28, 0.07);
+    }
+
+    .jump-nav-links {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.4rem;
+      flex: 1 1 auto;
     }
 
     .jump-nav-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       border-radius: 999px;
-      padding: 0.38rem 0.72rem;
+      padding: 0.38rem 0.55rem;
+      font-size: 0.88rem;
+      white-space: nowrap;
       transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    @media (max-width: 760px) {
+      .jump-nav-links {
+        display: none;
+      }
     }
 
     .glance-tile {
       border-top: 3px solid var(--accent);
       border-radius: 0.85rem;
-      box-shadow: 0 2px 8px rgba(21, 32, 43, 0.05);
+      box-shadow: 0 2px 8px rgba(19, 34, 28, 0.05);
       transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
 
     .glance-tile:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(14, 90, 114, 0.12);
+      box-shadow: 0 8px 20px rgba(20, 83, 60, 0.13);
     }
 
     .caregiver-banner {
       border-left: 4px solid var(--accent);
       border-radius: 0.75rem;
-      box-shadow: 0 2px 8px rgba(14, 90, 114, 0.08);
+      box-shadow: 0 2px 8px rgba(20, 83, 60, 0.09);
     }
 
     .checkbox-item {
@@ -1455,16 +1474,16 @@
     }
 
     .button-primary {
-      box-shadow: 0 2px 6px rgba(14, 90, 114, 0.22);
+      box-shadow: 0 2px 6px rgba(20, 83, 60, 0.24);
     }
 
     .button-primary:hover:not(:disabled) {
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(14, 90, 114, 0.28);
+      box-shadow: 0 4px 12px rgba(20, 83, 60, 0.3);
     }
 
     .a11y-trigger {
-      box-shadow: 0 1px 4px rgba(21, 32, 43, 0.07);
+      box-shadow: 0 1px 4px rgba(19, 34, 28, 0.07);
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
@@ -1493,10 +1512,10 @@
     <header class="page-header">
       <div class="header-title-wrap">
         <div class="brand-lockup">
-          <img src="./tandem-favicon.png" alt="" class="brand-logo" width="48" height="48">
+          <img src="./tandem-favicon.png?v=2" alt="" class="brand-logo" width="48" height="48">
           <div>
             <h1 class="brand-wordmark">Tandem</h1>
-            <p class="page-subtitle">Patient and caregiver moving together — one clear view of visits, medicines, and lab results.</p>
+            <p class="page-subtitle">Shared care, moving together.</p>
           </div>
         </div>
       </div>
