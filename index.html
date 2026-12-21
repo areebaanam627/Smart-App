@@ -6,6 +6,20 @@
   <title>Caregiver visit view &amp; Patient record | SMART Patient App</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("smart_app_display_prefs_v1");
+        if (!raw) return;
+        var prefs = JSON.parse(raw);
+        var steps = [90, 100, 115, 130, 145, 160];
+        var idx = typeof prefs.textStep === "number" ? Math.max(0, Math.min(steps.length - 1, prefs.textStep)) : 1;
+        document.documentElement.style.fontSize = steps[idx] + "%";
+        if (prefs.highContrast) document.documentElement.classList.add("high-contrast");
+        if (prefs.darkMode) document.documentElement.classList.add("dark-mode");
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -1439,12 +1453,23 @@
       </section>
 
       <section id="caregiver-consent-gate" class="card consent-gate" aria-labelledby="consent-gate-heading" hidden>
-        <h2 id="consent-gate-heading">Caregiver Permission Needed</h2>
-        <p id="consent-gate-intro">Before viewing health records, please confirm your name, relationship, and which information the patient allows you to see.</p>
+        <h2 id="consent-gate-heading">Caregiver Permission &amp; Privacy Consent</h2>
+        <p id="consent-gate-intro">Before any health records are loaded, please confirm permission for the selected patient.</p>
+
+        <div class="notice" style="background-color: var(--accent-soft); border: 1px solid var(--accent); margin-bottom: 1rem;">
+          <p style="margin-bottom: 0.35rem;"><strong>Privacy Notice (PHIPA Knowledgeable Consent):</strong></p>
+          <p style="margin: 0; font-size: 0.94rem;"><strong>Purpose:</strong> Health information is viewed only to help support and coordinate care for this patient. <strong>Your Rights:</strong> Giving permission is voluntary, applies only to the categories you select below, and may be changed or withdrawn at any time without affecting health care.</p>
+        </div>
+
         <p id="consent-gate-error" class="notice notice-error" role="alert" hidden></p>
 
         <form id="consent-gate-form" novalidate>
-          <div class="identity-grid" style="grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-bottom: 1rem;">
+          <div id="consent-cg-summary-bar" class="role-box" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 0;" hidden>
+            <span id="consent-cg-summary-text" style="font-weight: 600;"></span>
+            <button type="button" id="consent-cg-edit-btn" class="button button-secondary" style="min-height: 2.25rem; padding: 0.25rem 0.75rem; font-size: 0.88rem;">Edit Details</button>
+          </div>
+
+          <div id="consent-cg-inputs" class="identity-grid" style="grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-bottom: 1rem;">
             <div class="field">
               <label for="consent-cg-name">Your name (required)</label>
               <input id="consent-cg-name" type="text" autocomplete="name" aria-required="true" aria-describedby="consent-cg-name-hint consent-cg-name-error" placeholder="Example: Alex Patel">
@@ -1465,29 +1490,47 @@
             </div>
           </div>
 
-          <fieldset style="border: 0; padding: 0; margin: 0 0 0.85rem;">
-            <legend style="font-weight: 700; margin-bottom: 0.35rem;">What are you allowed to view?</legend>
+          <fieldset style="border: 0; padding: 0; margin: 0 0 1rem;">
+            <legend style="font-weight: 700; margin-bottom: 0.35rem;">Who Is Giving Permission? (Authority Under PHIPA)</legend>
             <div class="checkbox-list">
               <label class="checkbox-item">
-                <input type="checkbox" id="consent-allow-meds" checked>
+                <input type="radio" name="consent-basis" id="consent-basis-patient" value="patient_express" checked>
+                <span><strong>Express Patient Consent (PHIPA s. 18)</strong> — The patient is capable and is giving express permission right now to view the selected information.</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="radio" name="consent-basis" id="consent-basis-sdm" value="sdm_authority">
+                <span><strong>Substitute Decision-Maker (PHIPA s. 23)</strong> — I am legally authorized to make health information decisions for this patient (e.g., Power of Attorney for Personal Care, legal guardian, or parent of a child under 16).</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset style="border: 0; padding: 0; margin: 0 0 0.85rem;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem;">
+              <legend style="font-weight: 700; margin: 0;">Select Information to Share (Opt-In)</legend>
+              <button type="button" id="consent-select-all-btn" class="button button-secondary" style="min-height: 2.2rem; padding: 0.25rem 0.75rem; font-size: 0.86rem;">Select All Categories</button>
+            </div>
+            <p class="section-note" style="margin-bottom: 0.45rem;">Only the categories you check will be requested from the health record server.</p>
+            <div class="checkbox-list">
+              <label class="checkbox-item">
+                <input type="checkbox" id="consent-allow-meds">
                 <span><strong>Medicines</strong> — prescribed, picked up at the pharmacy, and reported by the patient</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" id="consent-allow-labs" checked>
+                <input type="checkbox" id="consent-allow-labs">
                 <span><strong>Lab Tests &amp; Measurements</strong> — blood work, height, blood pressure, and cholesterol</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" id="consent-allow-visits" checked>
+                <input type="checkbox" id="consent-allow-visits">
                 <span><strong>Visits, Appointments &amp; Health History</strong> — past visits, conditions, allergies, vaccines, and visit notes</span>
               </label>
             </div>
           </fieldset>
 
           <div class="field" style="max-width: 22rem; margin-bottom: 1rem;">
-            <label for="consent-duration">How long should this permission last?</label>
+            <label for="consent-duration">How Long Should This Permission Last?</label>
             <select id="consent-duration">
-              <option value="1">Today only (until I sign out)</option>
-              <option value="30" selected>30 days</option>
+              <option value="1" selected>Today only (until I sign out)</option>
+              <option value="30">30 days</option>
               <option value="90">90 days</option>
               <option value="365">1 year</option>
             </select>
@@ -1495,12 +1538,12 @@
 
           <label class="checkbox-item" style="margin-bottom: 1rem;">
             <input type="checkbox" id="consent-confirm-check" aria-required="true">
-            <span>I confirm the patient has given me permission to view the selected health information.</span>
+            <span id="consent-confirm-label">I confirm the patient has given express, knowledgeable permission to view the selected health information for care support, and understands they can withdraw permission at any time.</span>
           </label>
 
           <div class="action-group">
-            <button type="submit" id="consent-agree-btn" class="button button-primary">I agree — open record</button>
-            <button type="button" id="consent-cancel-btn" class="button button-secondary">Cancel and sign out</button>
+            <button type="submit" id="consent-agree-btn" class="button button-primary">Grant Permission &amp; Open Record</button>
+            <button type="button" id="consent-cancel-btn" class="button button-secondary">Cancel &amp; Sign Out</button>
           </div>
         </form>
       </section>
@@ -1508,7 +1551,10 @@
       <div id="record" hidden>
         <div id="caregiver-mode-banner" class="caregiver-banner" role="region" aria-label="Caregiver mode status" hidden>
           <span id="caregiver-mode-text">Caregiver view active.</span>
-          <button type="button" id="revoke-consent-btn" class="button button-secondary" style="min-height: 2.3rem; padding: 0.35rem 0.85rem; font-size: 0.9rem;">End Permission &amp; Sign Out</button>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+            <button type="button" id="edit-consent-btn" class="button button-secondary" style="min-height: 2.3rem; padding: 0.35rem 0.85rem; font-size: 0.9rem;">Change Permission</button>
+            <button type="button" id="revoke-consent-btn" class="button button-secondary" style="min-height: 2.3rem; padding: 0.35rem 0.85rem; font-size: 0.9rem;">Withdraw Permission &amp; Sign Out</button>
+          </div>
         </div>
 
         <p id="caregiver-save-note" class="notice notice-warn" role="status" hidden></p>
@@ -2037,6 +2083,39 @@
     document.getElementById("consent-gate-form").addEventListener("submit", handleGrantCaregiverConsent);
     document.getElementById("revoke-consent-btn").addEventListener("click", handleRevokeCaregiverConsent);
 
+    var editConsentBtn = document.getElementById("edit-consent-btn");
+    if (editConsentBtn) {
+      editConsentBtn.addEventListener("click", function () {
+        stopSpeaking();
+        showCaregiverConsentGate(true);
+      });
+    }
+
+    var cgEditBtn = document.getElementById("consent-cg-edit-btn");
+    if (cgEditBtn) {
+      cgEditBtn.addEventListener("click", function () {
+        var inputsWrap = document.getElementById("consent-cg-inputs");
+        var summaryBar = document.getElementById("consent-cg-summary-bar");
+        if (inputsWrap) inputsWrap.hidden = false;
+        if (summaryBar) summaryBar.hidden = true;
+        var nameInput = document.getElementById("consent-cg-name");
+        if (nameInput && nameInput.focus) nameInput.focus();
+      });
+    }
+
+    var selectAllBtn = document.getElementById("consent-select-all-btn");
+    if (selectAllBtn) {
+      selectAllBtn.addEventListener("click", function () {
+        document.getElementById("consent-allow-meds").checked = true;
+        document.getElementById("consent-allow-labs").checked = true;
+        document.getElementById("consent-allow-visits").checked = true;
+      });
+    }
+
+    document.querySelectorAll("input[name='consent-basis']").forEach(function (radio) {
+      radio.addEventListener("change", updateConsentBasisLabel);
+    });
+
     document.getElementById("encounter-select").addEventListener("change", function (event) {
       selectEncounter(event.target.value);
     });
@@ -2209,10 +2288,36 @@
         });
       }
 
+      var PREFS_KEY = "smart_app_display_prefs_v1";
       var textSteps = [90, 100, 115, 130, 145, 160];
       var textStepIndex = 1; // 100% default
 
-      function applyTextStep(nextIndex) {
+      function loadDisplayPrefs() {
+        try {
+          var raw = localStorage.getItem(PREFS_KEY);
+          if (!raw) return { textStep: 1, highContrast: false, darkMode: false };
+          var parsed = JSON.parse(raw);
+          return {
+            textStep: typeof parsed.textStep === "number" ? Math.max(0, Math.min(textSteps.length - 1, parsed.textStep)) : 1,
+            highContrast: Boolean(parsed.highContrast),
+            darkMode: Boolean(parsed.darkMode)
+          };
+        } catch (e) {
+          return { textStep: 1, highContrast: false, darkMode: false };
+        }
+      }
+
+      function saveDisplayPrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({
+            textStep: textStepIndex,
+            highContrast: document.documentElement.classList.contains("high-contrast"),
+            darkMode: document.documentElement.classList.contains("dark-mode")
+          }));
+        } catch (e) {}
+      }
+
+      function applyTextStep(nextIndex, shouldSave) {
         textStepIndex = Math.max(0, Math.min(textSteps.length - 1, nextIndex));
         var pct = textSteps[textStepIndex];
         if (document.documentElement && document.documentElement.style) {
@@ -2221,33 +2326,59 @@
         if (fontSizeValue) fontSizeValue.textContent = pct + "%";
         if (fontDecBtn) fontDecBtn.disabled = textStepIndex === 0;
         if (fontIncBtn) fontIncBtn.disabled = textStepIndex === textSteps.length - 1;
+        if (shouldSave) saveDisplayPrefs();
       }
 
-      applyTextStep(textStepIndex);
+      function applyContrast(isOn, shouldSave) {
+        document.documentElement.classList.toggle("high-contrast", Boolean(isOn));
+        if (contrastSwitch) contrastSwitch.setAttribute("aria-checked", String(Boolean(isOn)));
+        if (contrastState) contrastState.textContent = isOn ? "On" : "Off";
+        if (shouldSave) saveDisplayPrefs();
+      }
+
+      function applyDarkMode(isOn, shouldSave) {
+        document.documentElement.classList.toggle("dark-mode", Boolean(isOn));
+        if (darkModeSwitch) darkModeSwitch.setAttribute("aria-checked", String(Boolean(isOn)));
+        if (darkModeState) darkModeState.textContent = isOn ? "On" : "Off";
+        if (shouldSave) saveDisplayPrefs();
+      }
+
+      var savedPrefs = loadDisplayPrefs();
+      applyTextStep(savedPrefs.textStep, false);
+      applyContrast(savedPrefs.highContrast, false);
+      applyDarkMode(savedPrefs.darkMode, false);
+
       if (fontDecBtn) {
         fontDecBtn.addEventListener("click", function () {
-          applyTextStep(textStepIndex - 1);
+          applyTextStep(textStepIndex - 1, true);
         });
       }
       if (fontIncBtn) {
         fontIncBtn.addEventListener("click", function () {
-          applyTextStep(textStepIndex + 1);
+          applyTextStep(textStepIndex + 1, true);
         });
       }
 
       if (contrastSwitch) {
         contrastSwitch.addEventListener("click", function () {
-          var isOn = document.documentElement.classList.toggle("high-contrast");
-          contrastSwitch.setAttribute("aria-checked", String(isOn));
-          if (contrastState) contrastState.textContent = isOn ? "On" : "Off";
+          applyContrast(!document.documentElement.classList.contains("high-contrast"), true);
         });
       }
 
       if (darkModeSwitch) {
         darkModeSwitch.addEventListener("click", function () {
-          var isOn = document.documentElement.classList.toggle("dark-mode");
-          darkModeSwitch.setAttribute("aria-checked", String(isOn));
-          if (darkModeState) darkModeState.textContent = isOn ? "On" : "Off";
+          applyDarkMode(!document.documentElement.classList.contains("dark-mode"), true);
+        });
+      }
+
+      if (typeof window !== "undefined" && window.addEventListener) {
+        window.addEventListener("storage", function (event) {
+          if (event && event.key === PREFS_KEY) {
+            var synced = loadDisplayPrefs();
+            applyTextStep(synced.textStep, false);
+            applyContrast(synced.highContrast, false);
+            applyDarkMode(synced.darkMode, false);
+          }
         });
       }
 
@@ -2380,17 +2511,43 @@
       });
     }
 
-    // Displays the plain-language Caregiver Permission screen before revealing any health records.
+    // Updates the confirmation checkbox text to match the selected PHIPA authority basis.
+    // Requests: none.
+    // Reads: consent-basis radio selection.
+    // What the user sees: accurate plain-language attestation for either Express Patient Consent or SDM authority.
+    function updateConsentBasisLabel() {
+      var basisNode = document.querySelector("input[name='consent-basis']:checked");
+      var isSdm = basisNode && basisNode.value === "sdm_authority";
+      var labelEl = document.getElementById("consent-confirm-label");
+      if (!labelEl) return;
+      labelEl.textContent = isSdm
+        ? "I confirm I am legally authorized as this patient's Substitute Decision-Maker under PHIPA s. 23, am acting in their best interest, and understand this permission can be changed or withdrawn at any time."
+        : "I confirm the patient has given express, knowledgeable permission to view the selected health information for care support, and understands they can withdraw permission at any time.";
+    }
+
+    // Displays the PHIPA-aligned Caregiver Permission screen before any clinical PHI is fetched.
     // Requests: none (uses already-loaded Patient name and pending caregiver info from sessionStorage).
-    // Reads: appState.patient and appState.caregiverInfo.
-    // What the user sees: a clear checklist of what the caregiver is asking to view and how long access lasts.
-    function showCaregiverConsentGate() {
+    // Reads: appState.patient, appState.caregiverInfo, and optional isEditing flag.
+    // What the user sees: patient-specific permission prompt with opt-in categories, PHIPA basis, and no redundant re-entry.
+    function showCaregiverConsentGate(isEditing) {
       var patientName = formatName(appState.patient);
       var nameInput = document.getElementById("consent-cg-name");
       var nameErr = document.getElementById("consent-cg-name-error");
-      document.getElementById("consent-gate-intro").textContent =
-        "You are signing in as a caregiver to help " + patientName + ". Please confirm your details and choose which health information you have permission to see.";
-      nameInput.value = (appState.caregiverInfo && appState.caregiverInfo.name) || "";
+      var relSelect = document.getElementById("consent-cg-rel");
+      var summaryBar = document.getElementById("consent-cg-summary-bar");
+      var summaryText = document.getElementById("consent-cg-summary-text");
+      var inputsWrap = document.getElementById("consent-cg-inputs");
+
+      document.getElementById("consent-gate-intro").textContent = isEditing
+        ? "Review or update caregiver permission for " + patientName + ". Unchecked categories will not be loaded or shown."
+        : "Permission is needed before loading health records for " + patientName + ". Choose who is granting permission and which categories may be viewed.";
+
+      var savedName = (appState.caregiverInfo && appState.caregiverInfo.name) || "";
+      var savedRelCode = (appState.caregiverInfo && appState.caregiverInfo.relationshipCode) || "FAMMEMB";
+      var savedRelLabel = (appState.caregiverInfo && appState.caregiverInfo.relationshipLabel) || "Family member";
+
+      nameInput.value = savedName;
+      relSelect.value = savedRelCode;
       nameInput.removeAttribute("aria-invalid");
       if (nameErr) {
         nameErr.hidden = true;
@@ -2408,22 +2565,54 @@
         });
         if (nameInput.dataset) nameInput.dataset.boundInput = "1";
       }
-      document.getElementById("consent-cg-rel").value = (appState.caregiverInfo && appState.caregiverInfo.relationshipCode) || "FAMMEMB";
-      document.getElementById("consent-allow-meds").checked = true;
-      document.getElementById("consent-allow-labs").checked = true;
-      document.getElementById("consent-allow-visits").checked = true;
+
+      // Avoid redundant re-entry when caregiver details were already entered on the Sign In screen.
+      if (savedName && summaryBar && summaryText && inputsWrap) {
+        summaryText.textContent = "Caregiver: " + savedName + " (" + savedRelLabel + ")";
+        summaryBar.hidden = false;
+        inputsWrap.hidden = true;
+      } else if (summaryBar && inputsWrap) {
+        summaryBar.hidden = true;
+        inputsWrap.hidden = false;
+      }
+
+      var savedBasis = (appState.caregiverInfo && appState.caregiverInfo.consentBasis) || "patient_express";
+      var basisPatient = document.getElementById("consent-basis-patient");
+      var basisSdm = document.getElementById("consent-basis-sdm");
+      if (basisPatient && basisSdm) {
+        basisPatient.checked = savedBasis !== "sdm_authority";
+        basisSdm.checked = savedBasis === "sdm_authority";
+      }
+      updateConsentBasisLabel();
+
+      // Opt-in by default on first entry (PHIPA knowledgeable express consent); preserve selections when editing.
+      if (isEditing && appState.consentFilter && appState.consentFilter.allowed) {
+        document.getElementById("consent-allow-meds").checked = appState.consentFilter.allowed.medications !== false;
+        document.getElementById("consent-allow-labs").checked = appState.consentFilter.allowed.labs !== false;
+        document.getElementById("consent-allow-visits").checked = appState.consentFilter.allowed.visits !== false;
+      } else {
+        document.getElementById("consent-allow-meds").checked = false;
+        document.getElementById("consent-allow-labs").checked = false;
+        document.getElementById("consent-allow-visits").checked = false;
+      }
+
       document.getElementById("consent-confirm-check").checked = false;
       document.getElementById("consent-gate-error").hidden = true;
       document.getElementById("record").hidden = true;
       document.getElementById("caregiver-consent-gate").hidden = false;
-      nameInput.focus();
+
+      if (savedName && basisPatient) {
+        basisPatient.focus();
+      } else {
+        nameInput.focus();
+      }
     }
 
-    // Validates caregiver permission inputs, creates FHIR RelatedPerson + Consent resources
+    // Validates PHIPA caregiver permission inputs, creates FHIR RelatedPerson + Consent resources
     // on the sandbox (or enforces them locally if the server rejects writes), then opens the record.
     // Requests: POST RelatedPerson and POST Consent via appState.client.create().
-    // Reads: consent-cg-name, consent-cg-rel, consent-allow-*, consent-duration, consent-confirm-check.
-    // What the user sees: "Saving permission…", then the patient record with a clear Caregiver view banner.
+    // Reads: consent-cg-name, consent-cg-rel, consent-basis, consent-allow-*, consent-duration, consent-confirm-check.
+    // What the user sees: "Saving permission…", then the patient record with only the consented categories loaded.
     function handleGrantCaregiverConsent(event) {
       event.preventDefault();
       var errEl = document.getElementById("consent-gate-error");
@@ -2438,6 +2627,10 @@
 
       var cgName = nameInput.value.trim();
       if (!cgName) {
+        var inputsWrap = document.getElementById("consent-cg-inputs");
+        var summaryBar = document.getElementById("consent-cg-summary-bar");
+        if (inputsWrap) inputsWrap.hidden = false;
+        if (summaryBar) summaryBar.hidden = true;
         nameInput.setAttribute("aria-invalid", "true");
         if (nameErr) {
           nameErr.textContent = "Please enter your name before continuing. Any name can be used for this educational demo.";
@@ -2452,27 +2645,41 @@
       var relCode = relSelect.value;
       var relLabel = relOpt ? relOpt.textContent : "Family member";
 
+      var basisNode = document.querySelector("input[name='consent-basis']:checked");
+      var consentBasis = (basisNode && basisNode.value === "sdm_authority") ? "sdm_authority" : "patient_express";
+      var consentBasisLabel = consentBasis === "sdm_authority"
+        ? "Substitute Decision-Maker (PHIPA s. 23)"
+        : "Express Patient Consent (PHIPA s. 18)";
+
       var allowMeds = document.getElementById("consent-allow-meds").checked;
       var allowLabs = document.getElementById("consent-allow-labs").checked;
       var allowVisits = document.getElementById("consent-allow-visits").checked;
       var confirmed = document.getElementById("consent-confirm-check").checked;
-      var days = Number(document.getElementById("consent-duration").value) || 30;
+      var days = Number(document.getElementById("consent-duration").value) || 1;
 
       if (!allowMeds && !allowLabs && !allowVisits) {
-        errEl.textContent = "Please choose at least one type of information to view, or click Cancel and sign out.";
+        errEl.textContent = "Please select at least one category of information to share, or click Cancel & Sign Out.";
         errEl.hidden = false;
         document.getElementById("consent-allow-meds").focus();
         return;
       }
 
       if (!confirmed) {
-        errEl.textContent = "Please check the box confirming you have the patient's permission.";
+        errEl.textContent = consentBasis === "sdm_authority"
+          ? "Please check the box confirming your Substitute Decision-Maker authority under PHIPA."
+          : "Please check the box confirming the patient has given express, knowledgeable permission.";
         errEl.hidden = false;
         document.getElementById("consent-confirm-check").focus();
         return;
       }
 
-      var caregiverInfo = { name: cgName, relationshipCode: relCode, relationshipLabel: relLabel };
+      var caregiverInfo = {
+        name: cgName,
+        relationshipCode: relCode,
+        relationshipLabel: relLabel,
+        consentBasis: consentBasis,
+        consentBasisLabel: consentBasisLabel
+      };
       appState.caregiverInfo = caregiverInfo;
 
       var startDate = new Date();
@@ -2488,7 +2695,7 @@
 
       var relatedPersonResource = buildRelatedPersonResource(appState.patientId, caregiverInfo, period);
 
-      createCaregiverConsentRecords(relatedPersonResource, period, allowedFlags)
+      createCaregiverConsentRecords(relatedPersonResource, period, allowedFlags, consentBasisLabel)
         .then(function (result) {
           appState.activeRelatedPersonResource = result.relatedPerson;
           appState.activeConsentResource = result.consent;
@@ -2499,7 +2706,7 @@
             consent: result.consent,
             fallbackNote: result.fallbackNote
           });
-          logSessionAudit("CONSENT", result.fallbackNote ? "Session-only caregiver consent recorded" : "Created RelatedPerson & active Consent");
+          logSessionAudit("CONSENT", (result.fallbackNote ? "Session-only consent (" : "Created active Consent (") + consentBasisLabel + ")");
           document.getElementById("caregiver-consent-gate").hidden = true;
           return loadClinicalData(appState.client, result.fallbackNote);
         })
@@ -2510,7 +2717,7 @@
         .then(function () {
           agreeBtn.disabled = false;
           cancelBtn.disabled = false;
-          agreeBtn.textContent = "I agree — open record";
+          agreeBtn.textContent = "Grant Permission & Open Record";
         });
     }
 
@@ -2519,9 +2726,9 @@
     // Requests: POST RelatedPerson, then POST Consent.
     // Reads: client.create and patientId.
     // What the user sees: saved Consent in the Privacy panel (or a clear note explaining session-only enforcement).
-    function createCaregiverConsentRecords(relatedPersonResource, period, allowedFlags) {
+    function createCaregiverConsentRecords(relatedPersonResource, period, allowedFlags, consentBasisLabel) {
       if (!appState.client || typeof appState.client.create !== "function") {
-        var localOnlyConsent = buildConsentResource(appState.patientId, null, period, allowedFlags);
+        var localOnlyConsent = buildConsentResource(appState.patientId, null, period, allowedFlags, consentBasisLabel);
         return Promise.resolve({
           relatedPerson: relatedPersonResource,
           consent: localOnlyConsent,
@@ -2532,13 +2739,13 @@
       return appState.client.create(relatedPersonResource)
         .then(function (savedRp) {
           var rpRef = savedRp && savedRp.id ? "RelatedPerson/" + savedRp.id : null;
-          var consentResource = buildConsentResource(appState.patientId, rpRef, period, allowedFlags);
+          var consentResource = buildConsentResource(appState.patientId, rpRef, period, allowedFlags, consentBasisLabel);
           return appState.client.create(consentResource).then(function (savedConsent) {
             return { relatedPerson: savedRp, consent: savedConsent, fallbackNote: "" };
           });
         })
         .catch(function (error) {
-          var fallbackConsent = buildConsentResource(appState.patientId, null, period, allowedFlags);
+          var fallbackConsent = buildConsentResource(appState.patientId, null, period, allowedFlags, consentBasisLabel);
           var detail = error && error.message ? " (" + error.message + ")" : "";
           return {
             relatedPerson: relatedPersonResource,
@@ -2573,8 +2780,8 @@
       };
     }
 
-    // Builds a FHIR R4 Consent resource encoding the permitted resource categories and dates.
-    function buildConsentResource(patientId, relatedPersonRef, period, allowedFlags) {
+    // Builds a FHIR R4 Consent resource encoding the permitted resource categories, PHIPA basis, and dates.
+    function buildConsentResource(patientId, relatedPersonRef, period, allowedFlags, consentBasisLabel) {
       var permittedClasses = [];
       if (allowedFlags.medications) {
         ["MedicationRequest", "MedicationDispense", "MedicationStatement", "Medication"].forEach(function (t) {
@@ -2592,6 +2799,7 @@
         });
       }
 
+      var basisText = consentBasisLabel || "Express Patient Consent (PHIPA s. 18)";
       var consent = {
         resourceType: "Consent",
         status: "active",
@@ -2601,7 +2809,7 @@
             code: "patient-privacy",
             display: "Privacy Consent"
           }],
-          text: "Caregiver access permission"
+          text: basisText
         },
         category: [{
           coding: [{
@@ -2613,6 +2821,9 @@
         }],
         patient: { reference: "Patient/" + patientId },
         dateTime: new Date().toISOString(),
+        policyRule: {
+          text: basisText + " — Ontario PHIPA"
+        },
         provision: {
           type: "permit",
           period: period,
@@ -2696,8 +2907,9 @@
       if (appState.role === "caregiver") {
         var cgLabel = (appState.caregiverInfo && appState.caregiverInfo.name) || "Caregiver";
         var relLabel = (appState.caregiverInfo && appState.caregiverInfo.relationshipLabel) || "Caregiver";
+        var basisBadge = (appState.caregiverInfo && appState.caregiverInfo.consentBasisLabel) || "Express Patient Consent (PHIPA s. 18)";
         document.getElementById("caregiver-mode-text").textContent =
-          "Caregiver view: " + cgLabel + " helping " + formatName(appState.patient) + " (" + relLabel + ").";
+          "Caregiver View: " + cgLabel + " helping " + formatName(appState.patient) + " (" + relLabel + ") — " + basisBadge + ".";
         cgBanner.hidden = false;
         if (caregiverFallbackNote) {
           cgNote.textContent = caregiverFallbackNote;
@@ -2710,12 +2922,23 @@
         cgNote.hidden = true;
       }
 
+      // PHIPA s. 30(2) data minimization: evaluate active caregiver consent BEFORE fetching clinical PHI
+      // so disallowed categories are never even requested from the FHIR server.
+      if (appState.role === "caregiver" && appState.activeConsentResource) {
+        appState.consentFilter = evaluateConsentPolicy([appState.activeConsentResource]);
+      }
+
+      var allowMedsFetch = isCategoryAllowed("medications");
+      var allowLabsFetch = isCategoryAllowed("labs");
+      var allowVisitsFetch = isCategoryAllowed("visits");
+      var emptySearch = function () { return Promise.resolve({ primary: [], included: [] }); };
+
       renderPatientIdentity(appState.patient);
       renderCapabilitySummary();
 
       var pid = encodeURIComponent(appState.patientId);
 
-      var obsTargetedPromise = isSupported("Observation")
+      var obsTargetedPromise = (allowLabsFetch && isSupported("Observation"))
         ? fetchKeyObservations(client, appState.patientId).then(
             function (bundle) { return { ok: true, bundle: bundle }; },
             function (error) { return { ok: false, error: error }; }
@@ -2724,17 +2947,17 @@
 
       return Promise.all([
         obsTargetedPromise,
-        safeSearch(client, "Encounter", "Encounter?patient=" + pid + "&_sort=-date&_count=25&_include=Encounter:service-provider&_include=Encounter:participant&_include=Encounter:location"),
-        safeSearch(client, "Appointment", "Appointment?patient=" + pid + "&_sort=-date&_count=15"),
-        safeSearch(client, "MedicationRequest", "MedicationRequest?patient=" + pid + "&_include=MedicationRequest:medication&_sort=-authoredon&_count=30"),
-        safeSearch(client, "MedicationDispense", "MedicationDispense?patient=" + pid + "&_count=30"),
-        safeSearch(client, "MedicationStatement", "MedicationStatement?patient=" + pid + "&_count=30"),
-        safeSearch(client, "Observation", "Observation?patient=" + pid + "&category=laboratory&_sort=-date&_count=40"),
-        safeSearch(client, "DiagnosticReport", "DiagnosticReport?patient=" + pid + "&_sort=-date&_count=20"),
-        safeSearch(client, "Condition", "Condition?patient=" + pid + "&_count=30"),
-        safeSearch(client, "AllergyIntolerance", "AllergyIntolerance?patient=" + pid + "&_count=30"),
-        safeSearch(client, "Immunization", "Immunization?patient=" + pid + "&_count=30"),
-        safeSearch(client, "DocumentReference", "DocumentReference?patient=" + pid + "&_sort=-date&_count=20"),
+        allowVisitsFetch ? safeSearch(client, "Encounter", "Encounter?patient=" + pid + "&_sort=-date&_count=25&_include=Encounter:service-provider&_include=Encounter:participant&_include=Encounter:location") : emptySearch(),
+        allowVisitsFetch ? safeSearch(client, "Appointment", "Appointment?patient=" + pid + "&_sort=-date&_count=15") : emptySearch(),
+        allowMedsFetch ? safeSearch(client, "MedicationRequest", "MedicationRequest?patient=" + pid + "&_include=MedicationRequest:medication&_sort=-authoredon&_count=30") : emptySearch(),
+        allowMedsFetch ? safeSearch(client, "MedicationDispense", "MedicationDispense?patient=" + pid + "&_count=30") : emptySearch(),
+        allowMedsFetch ? safeSearch(client, "MedicationStatement", "MedicationStatement?patient=" + pid + "&_count=30") : emptySearch(),
+        allowLabsFetch ? safeSearch(client, "Observation", "Observation?patient=" + pid + "&category=laboratory&_sort=-date&_count=40") : emptySearch(),
+        allowLabsFetch ? safeSearch(client, "DiagnosticReport", "DiagnosticReport?patient=" + pid + "&_sort=-date&_count=20") : emptySearch(),
+        allowVisitsFetch ? safeSearch(client, "Condition", "Condition?patient=" + pid + "&_count=30") : emptySearch(),
+        allowVisitsFetch ? safeSearch(client, "AllergyIntolerance", "AllergyIntolerance?patient=" + pid + "&_count=30") : emptySearch(),
+        allowVisitsFetch ? safeSearch(client, "Immunization", "Immunization?patient=" + pid + "&_count=30") : emptySearch(),
+        allowVisitsFetch ? safeSearch(client, "DocumentReference", "DocumentReference?patient=" + pid + "&_sort=-date&_count=20") : emptySearch(),
         safeSearch(client, "RelatedPerson", "RelatedPerson?patient=" + pid + "&_count=15"),
         safeSearch(client, "Consent", "Consent?patient=" + pid + "&_count=15"),
         safeSearch(client, "Provenance", "Provenance?patient=" + pid + "&_count=20"),

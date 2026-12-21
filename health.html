@@ -4,12 +4,396 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Health Check | SMART Patient App</title>
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("smart_app_display_prefs_v1");
+        if (!raw) return;
+        var prefs = JSON.parse(raw);
+        var steps = [90, 100, 115, 130, 145, 160];
+        var idx = typeof prefs.textStep === "number" ? Math.max(0, Math.min(steps.length - 1, prefs.textStep)) : 1;
+        document.documentElement.style.fontSize = steps[idx] + "%";
+        if (prefs.highContrast) document.documentElement.classList.add("high-contrast");
+        if (prefs.darkMode) document.documentElement.classList.add("dark-mode");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #eff4f7;
+      --border: #d0dce5;
+      --border-strong: #7b93a6;
+      --text: #15202b;
+      --text-muted: #425465;
+      --accent: #0e5a72;
+      --accent-hover: #094153;
+      --accent-soft: #e6f2f6;
+      --btn-primary-text: #ffffff;
+      --radius: 0.75rem;
+      --radius-sm: 0.5rem;
+    }
+
+    html.high-contrast {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-subtle: #f2f4f7;
+      --border: #1b242c;
+      --border-strong: #000000;
+      --text: #000000;
+      --text-muted: #1b242c;
+      --accent: #003d5c;
+      --accent-hover: #00263b;
+      --accent-soft: #e1eff7;
+      --btn-primary-text: #ffffff;
+    }
+
+    html.dark-mode {
+      color-scheme: dark;
+      --bg: #0f1720;
+      --surface: #18232f;
+      --surface-subtle: #202e3d;
+      --border: #36495c;
+      --border-strong: #7e98b0;
+      --text: #eef3f7;
+      --text-muted: #b8c7d4;
+      --accent: #6ec4df;
+      --accent-hover: #90d5eb;
+      --accent-soft: #143242;
+      --btn-primary-text: #08131a;
+    }
+
+    html.dark-mode.high-contrast {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface: #0c1117;
+      --surface-subtle: #161f29;
+      --border: #c5d4e2;
+      --border-strong: #ffffff;
+      --text: #ffffff;
+      --text-muted: #e3ecf5;
+      --accent: #7ce0ff;
+      --accent-hover: #b2eeff;
+      --accent-soft: #0d2b3a;
+      --btn-primary-text: #000000;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+      overflow-x: hidden;
+    }
+
+    main {
+      max-width: 34rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.25;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    p { margin: 0 0 1rem; }
+    p:last-child { margin-bottom: 0; }
+
+    a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .a11y-menu { position: relative; flex: 0 0 auto; }
+
+    .a11y-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 2.6rem;
+      padding: 0.4rem 0.85rem;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .a11y-trigger:hover,
+    .a11y-trigger[aria-expanded="true"] {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .a11y-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 0.5rem);
+      z-index: 60;
+      width: min(21rem, calc(100vw - 2rem));
+      padding: 1rem;
+      background-color: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .a11y-popover-title {
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .a11y-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .a11y-row:last-child { border-bottom: 0; }
+    .a11y-row-label { font-size: 0.94rem; font-weight: 600; }
+
+    .stepper-group { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+    .stepper-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+      font: inherit;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      background-color: var(--surface-subtle);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .stepper-btn:hover:not(:disabled) {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .stepper-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .stepper-value { min-width: 3.1rem; text-align: center; font-size: 0.92rem; font-weight: 700; }
+
+    .switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.5rem;
+      padding: 0.25rem 0.4rem;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .switch-track {
+      position: relative;
+      display: inline-block;
+      width: 2.9rem;
+      height: 1.65rem;
+      background-color: var(--surface-subtle);
+      border: 2px solid var(--border-strong);
+      border-radius: 999px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 0.14rem;
+      left: 0.14rem;
+      width: 1.12rem;
+      height: 1.12rem;
+      border-radius: 50%;
+      background-color: var(--text);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-track {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(1.22rem);
+      background-color: var(--btn-primary-text);
+    }
+
+    .switch-state { min-width: 1.8rem; text-align: left; }
+  </style>
 </head>
 <body>
   <main>
-    <h1>Health Check</h1>
-    <p>OK. Static hosting is working and I am awesome.</p>
-    <p><a href="./">Back to the app</a></p>
+    <div class="top-bar">
+      <h1>Health Check</h1>
+      <div class="a11y-menu" id="a11y-menu">
+        <button type="button" class="a11y-trigger" id="a11y-trigger" aria-expanded="false" aria-controls="a11y-popover">
+          <span>Accessibility</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div id="a11y-popover" class="a11y-popover" role="region" aria-label="Accessibility Options" hidden>
+          <p class="a11y-popover-title">Display &amp; Accessibility</p>
+          <div class="a11y-row">
+            <span class="a11y-row-label" id="font-size-label">Text Size</span>
+            <div class="stepper-group" role="group" aria-labelledby="font-size-label">
+              <button type="button" class="stepper-btn" id="font-dec-btn" aria-label="Decrease text size">−</button>
+              <span class="stepper-value" id="font-size-value" aria-live="polite">100%</span>
+              <button type="button" class="stepper-btn" id="font-inc-btn" aria-label="Increase text size">+</button>
+            </div>
+          </div>
+          <div class="a11y-row">
+            <span class="a11y-row-label" id="contrast-label">Higher Contrast</span>
+            <button type="button" class="switch-btn" id="contrast-switch" role="switch" aria-checked="false" aria-labelledby="contrast-label">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="switch-state" id="contrast-state">Off</span>
+            </button>
+          </div>
+          <div class="a11y-row">
+            <span class="a11y-row-label" id="dark-mode-label">Dark Mode</span>
+            <button type="button" class="switch-btn" id="dark-mode-switch" role="switch" aria-checked="false" aria-labelledby="dark-mode-label">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="switch-state" id="dark-mode-state">Off</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p>OK. Static hosting is working and I am awesome.</p>
+      <p><a href="./">Back to the App</a></p>
+    </div>
   </main>
+
+  <script>
+    (function () {
+      var PREFS_KEY = "smart_app_display_prefs_v1";
+      var textSteps = [90, 100, 115, 130, 145, 160];
+      var textStepIndex = 1;
+
+      var menu = document.getElementById("a11y-menu");
+      var trigger = document.getElementById("a11y-trigger");
+      var popover = document.getElementById("a11y-popover");
+      var decBtn = document.getElementById("font-dec-btn");
+      var incBtn = document.getElementById("font-inc-btn");
+      var sizeVal = document.getElementById("font-size-value");
+      var contrastSwitch = document.getElementById("contrast-switch");
+      var contrastState = document.getElementById("contrast-state");
+      var darkSwitch = document.getElementById("dark-mode-switch");
+      var darkState = document.getElementById("dark-mode-state");
+
+      function loadPrefs() {
+        try {
+          var raw = localStorage.getItem(PREFS_KEY);
+          if (!raw) return { textStep: 1, highContrast: false, darkMode: false };
+          var p = JSON.parse(raw);
+          return {
+            textStep: typeof p.textStep === "number" ? Math.max(0, Math.min(textSteps.length - 1, p.textStep)) : 1,
+            highContrast: Boolean(p.highContrast),
+            darkMode: Boolean(p.darkMode)
+          };
+        } catch (e) { return { textStep: 1, highContrast: false, darkMode: false }; }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({
+            textStep: textStepIndex,
+            highContrast: document.documentElement.classList.contains("high-contrast"),
+            darkMode: document.documentElement.classList.contains("dark-mode")
+          }));
+        } catch (e) {}
+      }
+
+      function applyText(idx, save) {
+        textStepIndex = Math.max(0, Math.min(textSteps.length - 1, idx));
+        var pct = textSteps[textStepIndex];
+        document.documentElement.style.fontSize = pct + "%";
+        sizeVal.textContent = pct + "%";
+        decBtn.disabled = textStepIndex === 0;
+        incBtn.disabled = textStepIndex === textSteps.length - 1;
+        if (save) savePrefs();
+      }
+
+      function applyContrast(on, save) {
+        document.documentElement.classList.toggle("high-contrast", Boolean(on));
+        contrastSwitch.setAttribute("aria-checked", String(Boolean(on)));
+        contrastState.textContent = on ? "On" : "Off";
+        if (save) savePrefs();
+      }
+
+      function applyDark(on, save) {
+        document.documentElement.classList.toggle("dark-mode", Boolean(on));
+        darkSwitch.setAttribute("aria-checked", String(Boolean(on)));
+        darkState.textContent = on ? "On" : "Off";
+        if (save) savePrefs();
+      }
+
+      var saved = loadPrefs();
+      applyText(saved.textStep, false);
+      applyContrast(saved.highContrast, false);
+      applyDark(saved.darkMode, false);
+
+      function setOpen(open) {
+        popover.hidden = !open;
+        trigger.setAttribute("aria-expanded", String(open));
+      }
+
+      trigger.addEventListener("click", function () { setOpen(popover.hidden); });
+      document.addEventListener("click", function (e) { if (!popover.hidden && !menu.contains(e.target)) setOpen(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !popover.hidden) { setOpen(false); trigger.focus(); } });
+
+      decBtn.addEventListener("click", function () { applyText(textStepIndex - 1, true); });
+      incBtn.addEventListener("click", function () { applyText(textStepIndex + 1, true); });
+      contrastSwitch.addEventListener("click", function () { applyContrast(!document.documentElement.classList.contains("high-contrast"), true); });
+      darkSwitch.addEventListener("click", function () { applyDark(!document.documentElement.classList.contains("dark-mode"), true); });
+    })();
+  </script>
 </body>
 </html>
