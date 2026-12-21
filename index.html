@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Caregiver visit view &amp; Patient record | SMART Patient App</title>
+  <title>Tandem | Patient &amp; Caregiver Health Companion</title>
+  <link rel="icon" type="image/png" href="./tandem-favicon.png">
+  <link rel="apple-touch-icon" href="./tandem-favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
@@ -1343,6 +1345,146 @@
       .page { max-width: 100%; padding: 0; }
       .card { box-shadow: none; border: 1px solid #999999; break-inside: avoid; }
     }
+
+    /* Visual polish for Tandem brand identity (WCAG 2.0 Level AA preserved across all themes) */
+    .page-header {
+      padding-bottom: 1.15rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-logo {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.7rem;
+      flex: 0 0 auto;
+      display: block;
+      box-shadow: 0 3px 10px rgba(14, 90, 114, 0.22);
+    }
+
+    .brand-wordmark {
+      margin: 0;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--text);
+    }
+
+    .page-subtitle {
+      margin: 0.25rem 0 0;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      max-width: 38rem;
+    }
+
+    .card {
+      border-radius: 0.9rem;
+      box-shadow: 0 2px 8px rgba(21, 32, 43, 0.05), 0 1px 2px rgba(21, 32, 43, 0.04);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    details.section-card[open] {
+      box-shadow: 0 6px 20px rgba(21, 32, 43, 0.07), 0 1px 3px rgba(21, 32, 43, 0.04);
+    }
+
+    summary.section-summary {
+      transition: background-color 0.15s ease;
+    }
+
+    summary.section-summary:hover {
+      background-color: var(--surface-subtle);
+      border-radius: 0.85rem;
+    }
+
+    details.section-card[open] > summary.section-summary:hover {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .jump-nav {
+      border-radius: 0.85rem;
+      padding: 0.55rem 0.75rem;
+      margin: 0 0 1.25rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(21, 32, 43, 0.07);
+    }
+
+    .jump-nav-links a {
+      border-radius: 999px;
+      padding: 0.38rem 0.72rem;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .glance-tile {
+      border-top: 3px solid var(--accent);
+      border-radius: 0.85rem;
+      box-shadow: 0 2px 8px rgba(21, 32, 43, 0.05);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .glance-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(14, 90, 114, 0.12);
+    }
+
+    .caregiver-banner {
+      border-left: 4px solid var(--accent);
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 8px rgba(14, 90, 114, 0.08);
+    }
+
+    .checkbox-item {
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .checkbox-item:hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--accent);
+    }
+
+    .button {
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .button-primary {
+      box-shadow: 0 2px 6px rgba(14, 90, 114, 0.22);
+    }
+
+    .button-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(14, 90, 114, 0.28);
+    }
+
+    .a11y-trigger {
+      box-shadow: 0 1px 4px rgba(21, 32, 43, 0.07);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    @media (max-width: 480px) {
+      .brand-logo {
+        width: 2.55rem;
+        height: 2.55rem;
+      }
+
+      .brand-wordmark {
+        font-size: 1.55rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1350,8 +1492,13 @@
   <div class="page" id="top">
     <header class="page-header">
       <div class="header-title-wrap">
-        <h1>Patient Record &amp; Visit Summary</h1>
-        <p class="page-subtitle">A simple, single view to review visits, medicines, lab tests, and health summaries.</p>
+        <div class="brand-lockup">
+          <img src="./tandem-favicon.png" alt="" class="brand-logo" width="48" height="48">
+          <div>
+            <h1 class="brand-wordmark">Tandem</h1>
+            <p class="page-subtitle">Patient and caregiver moving together — one clear view of visits, medicines, and lab results.</p>
+          </div>
+        </div>
       </div>
 
       <div class="a11y-menu" id="a11y-menu">

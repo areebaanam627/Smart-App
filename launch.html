@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient &amp; Caregiver App</title>
+  <title>Sign In | Tandem</title>
+  <link rel="icon" type="image/png" href="./tandem-favicon.png">
+  <link rel="apple-touch-icon" href="./tandem-favicon.png">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script>
     (function () {
@@ -384,6 +386,36 @@
       color: var(--error-text);
     }
 
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-logo {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.6rem;
+      flex: 0 0 auto;
+      display: block;
+      box-shadow: 0 2px 8px rgba(14, 90, 114, 0.2);
+    }
+
+    .brand-kicker {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.1rem;
+    }
+
+    .card {
+      border-radius: 0.9rem;
+      box-shadow: 0 4px 16px rgba(21, 32, 43, 0.07), 0 1px 3px rgba(21, 32, 43, 0.04);
+    }
+
     .error {
       margin-top: 1rem;
       padding: 0.85rem 1rem;
@@ -400,7 +432,13 @@
   <main id="main-content" tabindex="-1">
     <div class="card">
       <div class="card-header">
-        <h1 id="page-title">Sign In</h1>
+        <div class="brand-row">
+          <img src="./tandem-favicon.png" alt="" class="brand-logo" width="40" height="40">
+          <div>
+            <span class="brand-kicker">Tandem</span>
+            <h1 id="page-title" style="margin: 0;">Sign In</h1>
+          </div>
+        </div>
         <div class="a11y-menu" id="a11y-menu">
           <button type="button" class="a11y-trigger" id="a11y-trigger" aria-expanded="false" aria-controls="a11y-popover">
             <span>Accessibility</span>
