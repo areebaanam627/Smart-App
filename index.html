@@ -1491,25 +1491,27 @@
           </div>
 
           <fieldset style="border: 0; padding: 0; margin: 0 0 1rem;">
-            <legend style="font-weight: 700; margin-bottom: 0.35rem;">Who Is Giving Permission? (Authority Under PHIPA)</legend>
+            <legend style="font-weight: 700; margin-bottom: 0.35rem;">Step 1: Who Is Granting Permission Right Now? (PHIPA Authority)</legend>
             <div class="checkbox-list">
               <label class="checkbox-item">
                 <input type="radio" name="consent-basis" id="consent-basis-patient" value="patient_express" checked>
-                <span><strong>Express Patient Consent (PHIPA s. 18)</strong> — The patient is capable and is giving express permission right now to view the selected information.</span>
+                <span><strong>The Patient Is Here &amp; Granting Permission (PHIPA s. 18)</strong> — Review this screen together (or hand the device to the patient) so the patient chooses what the caregiver may view.</span>
               </label>
               <label class="checkbox-item">
                 <input type="radio" name="consent-basis" id="consent-basis-sdm" value="sdm_authority">
-                <span><strong>Substitute Decision-Maker (PHIPA s. 23)</strong> — I am legally authorized to make health information decisions for this patient (e.g., Power of Attorney for Personal Care, legal guardian, or parent of a child under 16).</span>
+                <span><strong>I Am the Substitute Decision-Maker Acting for the Patient (PHIPA s. 23)</strong> — I am legally authorized to make health information decisions for this patient (e.g., Power of Attorney for Personal Care, legal guardian, or parent of a child under 16).</span>
               </label>
             </div>
           </fieldset>
 
+          <p id="consent-handoff-banner" class="notice" style="background-color: var(--surface-subtle); border: 1px solid var(--border-strong); margin-bottom: 1rem; font-weight: 600;"></p>
+
           <fieldset style="border: 0; padding: 0; margin: 0 0 0.85rem;">
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem;">
-              <legend style="font-weight: 700; margin: 0;">Select Information to Share (Opt-In)</legend>
+              <legend id="consent-categories-legend" style="font-weight: 700; margin: 0;">Step 2: Choose Which Information May Be Viewed (Opt-In)</legend>
               <button type="button" id="consent-select-all-btn" class="button button-secondary" style="min-height: 2.2rem; padding: 0.25rem 0.75rem; font-size: 0.86rem;">Select All Categories</button>
             </div>
-            <p class="section-note" style="margin-bottom: 0.45rem;">Only the categories you check will be requested from the health record server.</p>
+            <p class="section-note" style="margin-bottom: 0.45rem;">Only the categories checked below will be requested from the health record server.</p>
             <div class="checkbox-list">
               <label class="checkbox-item">
                 <input type="checkbox" id="consent-allow-meds">
@@ -1526,10 +1528,10 @@
             </div>
           </fieldset>
 
-          <div class="field" style="max-width: 22rem; margin-bottom: 1rem;">
-            <label for="consent-duration">How Long Should This Permission Last?</label>
+          <div class="field" style="max-width: 24rem; margin-bottom: 1rem;">
+            <label id="consent-duration-label" for="consent-duration">Step 3: How Long May the Caregiver View This?</label>
             <select id="consent-duration">
-              <option value="1" selected>Today only (until I sign out)</option>
+              <option value="1" selected>Today only (until sign out)</option>
               <option value="30">30 days</option>
               <option value="90">90 days</option>
               <option value="365">1 year</option>
@@ -1538,11 +1540,11 @@
 
           <label class="checkbox-item" style="margin-bottom: 1rem;">
             <input type="checkbox" id="consent-confirm-check" aria-required="true">
-            <span id="consent-confirm-label">I confirm the patient has given express, knowledgeable permission to view the selected health information for care support, and understands they can withdraw permission at any time.</span>
+            <span id="consent-confirm-label">I grant express, knowledgeable permission for this caregiver to view the selected health information for care support, and I understand I can change or withdraw permission at any time.</span>
           </label>
 
           <div class="action-group">
-            <button type="submit" id="consent-agree-btn" class="button button-primary">Grant Permission &amp; Open Record</button>
+            <button type="submit" id="consent-agree-btn" class="button button-primary">Patient Grants Permission &amp; Open Record</button>
             <button type="button" id="consent-cancel-btn" class="button button-secondary">Cancel &amp; Sign Out</button>
           </div>
         </form>
@@ -2511,18 +2513,39 @@
       });
     }
 
-    // Updates the confirmation checkbox text to match the selected PHIPA authority basis.
+    // Updates the handoff banner, step headings, attestation, and CTA button to make it unmistakable
+    // who is granting permission (patient vs. SDM) and who is receiving access (caregiver).
     // Requests: none.
-    // Reads: consent-basis radio selection.
-    // What the user sees: accurate plain-language attestation for either Express Patient Consent or SDM authority.
+    // Reads: consent-basis radio selection, appState.patient, and consent-cg-name.
+    // What the user sees: personalized plain-language instructions with zero ambiguity about roles.
     function updateConsentBasisLabel() {
       var basisNode = document.querySelector("input[name='consent-basis']:checked");
       var isSdm = basisNode && basisNode.value === "sdm_authority";
+      var patientName = appState.patient ? formatName(appState.patient) : "the patient";
+      var nameInput = document.getElementById("consent-cg-name");
+      var cgName = (nameInput && nameInput.value.trim())
+        || (appState.caregiverInfo && appState.caregiverInfo.name)
+        || "the caregiver";
+
+      var handoffEl = document.getElementById("consent-handoff-banner");
+      var catLegendEl = document.getElementById("consent-categories-legend");
+      var durLabelEl = document.getElementById("consent-duration-label");
       var labelEl = document.getElementById("consent-confirm-label");
-      if (!labelEl) return;
-      labelEl.textContent = isSdm
-        ? "I confirm I am legally authorized as this patient's Substitute Decision-Maker under PHIPA s. 23, am acting in their best interest, and understand this permission can be changed or withdrawn at any time."
-        : "I confirm the patient has given express, knowledgeable permission to view the selected health information for care support, and understands they can withdraw permission at any time.";
+      var agreeBtn = document.getElementById("consent-agree-btn");
+
+      if (isSdm) {
+        if (handoffEl) handoffEl.textContent = "For " + cgName + " (Substitute Decision-Maker): Select only the health information you need to support " + patientName + "'s care.";
+        if (catLegendEl) catLegendEl.textContent = "Step 2: What Information Does " + cgName + " Need to View for " + patientName + "? (Opt-In)";
+        if (durLabelEl) durLabelEl.textContent = "Step 3: How Long Should This Access Last?";
+        if (labelEl) labelEl.textContent = "I confirm I am legally authorized as " + patientName + "'s Substitute Decision-Maker under PHIPA s. 23, am acting in their best interest, and understand this permission can be changed or withdrawn at any time.";
+        if (agreeBtn && !agreeBtn.disabled) agreeBtn.textContent = "Confirm SDM Authority & Open Record";
+      } else {
+        if (handoffEl) handoffEl.textContent = "For " + patientName + " (Patient): Review the checkboxes below to choose which parts of your health record " + cgName + " is allowed to view.";
+        if (catLegendEl) catLegendEl.textContent = "Step 2: What Is " + patientName + " Allowing " + cgName + " to View? (Opt-In)";
+        if (durLabelEl) durLabelEl.textContent = "Step 3: How Long May " + cgName + " View This?";
+        if (labelEl) labelEl.textContent = "I am " + patientName + " (or confirming directly with " + patientName + " present), and I grant " + cgName + " express, knowledgeable permission to view the selected health information for care support.";
+        if (agreeBtn && !agreeBtn.disabled) agreeBtn.textContent = "Patient Grants Permission & Open Record";
+      }
     }
 
     // Displays the PHIPA-aligned Caregiver Permission screen before any clinical PHI is fetched.
@@ -2562,6 +2585,7 @@
               nameErr.textContent = "";
             }
           }
+          updateConsentBasisLabel();
         });
         if (nameInput.dataset) nameInput.dataset.boundInput = "1";
       }
@@ -2922,10 +2946,13 @@
         cgNote.hidden = true;
       }
 
-      // PHIPA s. 30(2) data minimization: evaluate active caregiver consent BEFORE fetching clinical PHI
-      // so disallowed categories are never even requested from the FHIR server.
+      // PHIPA s. 52 & s. 30(2):
+      // - Patients viewing their own record ALWAYS have full access (never restricted by caregiver Consent records).
+      // - Caregivers are filtered strictly by THIS session's active Consent BEFORE fetching clinical PHI.
       if (appState.role === "caregiver" && appState.activeConsentResource) {
-        appState.consentFilter = evaluateConsentPolicy([appState.activeConsentResource]);
+        appState.consentFilter = evaluateConsents([appState.activeConsentResource]);
+      } else {
+        appState.consentFilter = { active: false, restrict: false, allowed: { medications: true, labs: true, visits: true }, summary: "" };
       }
 
       var allowMedsFetch = isCategoryAllowed("medications");
@@ -3001,7 +3028,11 @@
         });
 
         return resolveMissingReferences(client).then(function () {
-          appState.consentFilter = evaluateConsents(appState.consents);
+          if (appState.role === "caregiver" && appState.activeConsentResource) {
+            appState.consentFilter = evaluateConsents([appState.activeConsentResource]);
+          } else {
+            appState.consentFilter = { active: false, restrict: false, allowed: { medications: true, labs: true, visits: true }, summary: "" };
+          }
           renderConsentBanner();
           renderSafetyBanner();
           renderEncounterSelector();
