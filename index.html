@@ -3094,13 +3094,21 @@
       });
       saveCaregiverGrants(appState.patientId, grants);
 
-      if (target && target.consentResource && target.consentResource.id && appState.client && typeof appState.client.update === "function") {
-        var inactive = JSON.parse(JSON.stringify(target.consentResource));
-        inactive.status = "inactive";
-        appState.client.update(inactive).catch(function () { return null; });
+      if (target && target.consentResource) {
+        appState.consents.forEach(function (c) {
+          if (c === target.consentResource || (target.consentResource.id && c && c.id === target.consentResource.id)) {
+            c.status = "inactive";
+          }
+        });
+        if (target.consentResource.id && appState.client && typeof appState.client.update === "function") {
+          var inactive = JSON.parse(JSON.stringify(target.consentResource));
+          inactive.status = "inactive";
+          appState.client.update(inactive).catch(function () { return null; });
+        }
       }
 
       renderPatientGrantsList();
+      renderCaregiverSection();
       var statusEl = document.getElementById("patient-grant-status");
       if (statusEl && target) {
         statusEl.textContent = "Revoked access for " + target.caregiverName + ". They will no longer be able to view your record.";
@@ -3793,11 +3801,12 @@
       loadingEl.hidden = false;
 
       var encParam = encodeURIComponent(encounter.id);
+      var emptyEncSearch = function () { return Promise.resolve({ primary: [], included: [] }); };
       Promise.all([
-        safeSearch(appState.client, "MedicationRequest", "MedicationRequest?encounter=" + encParam + "&_include=MedicationRequest:medication&_count=30"),
-        safeSearch(appState.client, "Observation", "Observation?encounter=" + encParam + "&category=laboratory&_sort=-date&_count=40"),
-        safeSearch(appState.client, "DiagnosticReport", "DiagnosticReport?encounter=" + encParam + "&_count=20"),
-        safeSearch(appState.client, "DocumentReference", "DocumentReference?encounter=" + encParam + "&_count=20")
+        isCategoryAllowed("medications") ? safeSearch(appState.client, "MedicationRequest", "MedicationRequest?encounter=" + encParam + "&_include=MedicationRequest:medication&_count=30") : emptyEncSearch(),
+        isCategoryAllowed("labs") ? safeSearch(appState.client, "Observation", "Observation?encounter=" + encParam + "&category=laboratory&_sort=-date&_count=40") : emptyEncSearch(),
+        isCategoryAllowed("labs") ? safeSearch(appState.client, "DiagnosticReport", "DiagnosticReport?encounter=" + encParam + "&_count=20") : emptyEncSearch(),
+        isCategoryAllowed("visits") ? safeSearch(appState.client, "DocumentReference", "DocumentReference?encounter=" + encParam + "&_count=20") : emptyEncSearch()
       ]).then(function (encResults) {
         loadingEl.hidden = true;
         encResults.forEach(function (res) { indexResources(res.included); indexResources(res.primary); });
@@ -3975,8 +3984,16 @@
       allOption.textContent = "All visits & full record (" + appState.encounters.length + " encounters)";
       select.appendChild(allOption);
 
+      if (!isCategoryAllowed("visits")) {
+        select.disabled = true;
+        emptyEl.textContent = "Visit history is hidden based on active permission rules.";
+        emptyEl.hidden = false;
+        return;
+      }
+
       if (!appState.encounters.length) {
         select.disabled = true;
+        emptyEl.textContent = "No hospital or clinic encounters recorded for this patient yet.";
         emptyEl.hidden = false;
         return;
       }
