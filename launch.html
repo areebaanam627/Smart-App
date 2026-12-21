@@ -148,6 +148,35 @@
       outline-offset: 2px;
     }
 
+    .skip-link {
+      position: absolute;
+      left: 0.75rem;
+      top: -4rem;
+      z-index: 100;
+      padding: 0.65rem 1rem;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 0.75rem;
+    }
+
+    input[aria-invalid="true"] {
+      border-color: var(--error-border);
+      background-color: var(--error-bg);
+    }
+
+    .field-error {
+      margin-top: 0.35rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--error-text);
+    }
+
     .error {
       margin-top: 1rem;
       padding: 0.85rem 1rem;
@@ -160,7 +189,8 @@
   </style>
 </head>
 <body>
-  <main>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <main id="main-content" tabindex="-1">
     <div class="card">
       <h1 id="page-title">Sign in</h1>
       <p id="page-message" class="muted">Choose whether you are looking at your own health record or helping someone else as a caregiver.</p>
@@ -172,7 +202,7 @@
           <li>Caregivers review and approve permission before viewing records.</li>
         </ol>
 
-        <form id="launch-form">
+        <form id="launch-form" novalidate>
           <div class="field">
             <label for="launch-role">Who is signing in?</label>
             <select id="launch-role">
@@ -183,8 +213,10 @@
 
           <div id="caregiver-fields" class="caregiver-box" hidden>
             <div class="field">
-              <label for="caregiver-name">Your name (optional)</label>
-              <input id="caregiver-name" type="text" autocomplete="name" placeholder="Example: Alex Patel">
+              <label for="caregiver-name">Your name (required)</label>
+              <input id="caregiver-name" type="text" autocomplete="name" aria-required="true" aria-describedby="caregiver-name-hint caregiver-name-error" placeholder="Example: Alex Patel">
+              <p id="caregiver-name-hint" class="muted" style="margin-top: 0.3rem; font-size: 0.9rem;">Any name can be entered for this educational demonstration.</p>
+              <p id="caregiver-name-error" class="field-error" role="alert" hidden></p>
             </div>
             <div class="field" style="margin-bottom: 0;">
               <label for="caregiver-relationship">How are you connected to the patient?</label>
@@ -255,19 +287,42 @@
 
     var roleSelect = document.getElementById("launch-role");
     var caregiverFields = document.getElementById("caregiver-fields");
+    var cgNameInput = document.getElementById("caregiver-name");
+    var cgNameError = document.getElementById("caregiver-name-error");
 
     roleSelect.addEventListener("change", function () {
       caregiverFields.hidden = roleSelect.value !== "caregiver";
+      if (roleSelect.value !== "caregiver") {
+        cgNameInput.removeAttribute("aria-invalid");
+        cgNameError.hidden = true;
+        cgNameError.textContent = "";
+      }
+    });
+
+    cgNameInput.addEventListener("input", function () {
+      if (cgNameInput.value.trim()) {
+        cgNameInput.removeAttribute("aria-invalid");
+        cgNameError.hidden = true;
+        cgNameError.textContent = "";
+      }
     });
 
     document.getElementById("launch-form").addEventListener("submit", function (event) {
       event.preventDefault();
       var chosenRole = roleSelect.value === "caregiver" ? "caregiver" : "patient";
       if (chosenRole === "caregiver") {
+        var enteredName = cgNameInput.value.trim();
+        if (!enteredName) {
+          cgNameInput.setAttribute("aria-invalid", "true");
+          cgNameError.textContent = "Please enter your name to sign in as a caregiver. Any name can be used for this educational demo.";
+          cgNameError.hidden = false;
+          cgNameInput.focus();
+          return;
+        }
         var relSelect = document.getElementById("caregiver-relationship");
         var relOption = relSelect.options[relSelect.selectedIndex];
         savePendingCaregiver({
-          name: document.getElementById("caregiver-name").value.trim(),
+          name: enteredName,
           relationshipCode: relSelect.value,
           relationshipLabel: relOption ? relOption.textContent : "Family member"
         });
