@@ -1,8 +1,6 @@
 # Tandem — Patient & Caregiver SMART on FHIR App
 
-**Live App:** <https://areebaanam627.github.io/Smart-App/>  
-**Sign-In Entry:** <https://areebaanam627.github.io/Smart-App/launch.html>  
-**Health Check:** <https://areebaanam627.github.io/Smart-App/health.html>
+**Live App:** <https://areebaanam627.github.io/Tandem/>  
 
 Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub Pages (`index.html`, `launch.html`, `health.html`, `tandem-favicon.png`, `.nojekyll`).
 
