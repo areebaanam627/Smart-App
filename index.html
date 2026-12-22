@@ -1724,6 +1724,7 @@
             <a href="#medications-section">Medications</a>
             <a href="#results-section">Tests &amp; Labs</a>
             <a href="#summary-section">Conditions</a>
+            <a href="#vaccines-section">Vaccines</a>
             <a href="#allergies-section">Allergies</a>
             <a href="#procedures-section">Procedures</a>
             <a href="#shl-section">Share Link</a>
@@ -1739,6 +1740,7 @@
               <option value="#medications-section">Medications</option>
               <option value="#results-section">Tests &amp; Labs</option>
               <option value="#summary-section">Health Condition Summary</option>
+              <option value="#vaccines-section">Vaccines</option>
               <option value="#allergies-section">Allergies &amp; Reactions</option>
               <option value="#procedures-section">Procedures</option>
               <option value="#shl-section">Share Link</option>
@@ -1990,28 +1992,35 @@
           <summary class="section-summary">
             <div class="section-summary-text">
               <h2 id="summary-heading" class="section-summary-title">Health Condition Summary</h2>
-              <p class="section-note">A simple list of health conditions and vaccines to bring to an appointment.</p>
+              <p class="section-note">Active and past health conditions on file.</p>
             </div>
             <span class="section-chevron" aria-hidden="true">▾</span>
           </summary>
           <div class="section-body">
             <div id="summary-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
               <span class="spinner" aria-hidden="true"></span>
-              <span>Loading health condition summary…</span>
+              <span>Loading health conditions…</span>
             </div>
+            <div id="visits-restricted" class="notice notice-warn" hidden>Health conditions are hidden based on active permission rules.</div>
+            <ul id="problems" class="summary-list" hidden></ul>
+          </div>
+        </details>
 
-            <div id="visits-restricted" class="notice notice-warn" hidden>Health conditions and vaccines are hidden based on active permission rules.</div>
-
-            <div id="summary-content" class="summary-grid" hidden>
-              <div>
-                <h3>Health Conditions</h3>
-                <ul id="problems" class="summary-list"></ul>
-              </div>
-              <div>
-                <h3>Vaccines</h3>
-                <ul id="immunizations" class="summary-list"></ul>
-              </div>
+        <details id="vaccines-section" class="card section-card">
+          <summary class="section-summary">
+            <div class="section-summary-text">
+              <h2 id="vaccines-heading" class="section-summary-title">Vaccines</h2>
+              <p class="section-note">Immunizations and vaccination dates on record.</p>
             </div>
+            <span class="section-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="section-body">
+            <div id="vaccines-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading vaccines…</span>
+            </div>
+            <div id="vaccines-restricted" class="notice notice-warn" hidden>Vaccines are hidden based on active permission rules.</div>
+            <ul id="immunizations" class="summary-list" hidden></ul>
           </div>
         </details>
 
@@ -3532,6 +3541,7 @@
       document.getElementById("results-loading").hidden = false;
       document.getElementById("meds-loading").hidden = false;
       document.getElementById("summary-loading").hidden = false;
+      document.getElementById("vaccines-loading").hidden = false;
       document.getElementById("allergies-loading").hidden = false;
       document.getElementById("procedures-loading").hidden = false;
 
@@ -4446,18 +4456,21 @@
       });
     }
 
-    // Renders the Health Condition Summary (Conditions, Immunizations), Allergies, and Procedures sections.
+    // Renders the Health Condition Summary, Vaccines, Allergies, and Procedures sections.
     // Requests: none.
     // Reads: appState arrays respecting active Consent filters.
-    // What the user sees: dedicated, non-redundant tabs for conditions, allergies, and procedures.
+    // What the user sees: dedicated, non-redundant tabs for conditions, vaccines, allergies, and procedures.
     function renderSummarySections() {
       document.getElementById("summary-loading").hidden = true;
+      document.getElementById("vaccines-loading").hidden = true;
       document.getElementById("allergies-loading").hidden = true;
       document.getElementById("procedures-loading").hidden = true;
 
       var visitsAllowed = isCategoryAllowed("visits");
       document.getElementById("visits-restricted").hidden = visitsAllowed;
-      document.getElementById("summary-content").hidden = !visitsAllowed;
+      document.getElementById("problems").hidden = !visitsAllowed;
+      document.getElementById("vaccines-restricted").hidden = visitsAllowed;
+      document.getElementById("immunizations").hidden = !visitsAllowed;
       document.getElementById("allergies-restricted").hidden = visitsAllowed;
       document.getElementById("allergies").hidden = !visitsAllowed;
       document.getElementById("procedures-restricted").hidden = visitsAllowed;
