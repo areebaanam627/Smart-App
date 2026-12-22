@@ -1719,14 +1719,13 @@
         <nav class="jump-nav" aria-label="Record sections">
           <div class="jump-nav-links">
             <a href="#identity-section">Patient</a>
-            <a href="#visit-section">Visit View</a>
+            <a href="#visit-section">Visits &amp; Notes</a>
             <a href="#appointments-section">Appointments</a>
             <a href="#medications-section">Medications</a>
             <a href="#results-section">Tests &amp; Labs</a>
             <a href="#summary-section">Conditions</a>
             <a href="#allergies-section">Allergies</a>
             <a href="#procedures-section">Procedures</a>
-            <a href="#notes-section">Visit Notes</a>
             <a href="#shl-section">Share Link</a>
             <a id="nav-manage-caregivers" href="#manage-caregivers-section">Caregiver Access</a>
             <a href="#caregiver-section">Privacy &amp; Sources</a>
@@ -1735,14 +1734,13 @@
             <label for="section-jump-select">Jump to:</label>
             <select id="section-jump-select">
               <option value="#identity-section">Patient Details</option>
-              <option value="#visit-section">Visit View</option>
+              <option value="#visit-section">Visit View &amp; Notes</option>
               <option value="#appointments-section">Appointments</option>
               <option value="#medications-section">Medications</option>
               <option value="#results-section">Tests &amp; Labs</option>
               <option value="#summary-section">Health Condition Summary</option>
               <option value="#allergies-section">Allergies &amp; Reactions</option>
               <option value="#procedures-section">Procedures</option>
-              <option value="#notes-section">Visit Notes</option>
               <option value="#shl-section">Share Link</option>
               <option id="jump-opt-manage-caregivers" value="#manage-caregivers-section">Caregiver Access</option>
               <option value="#caregiver-section">Privacy &amp; Sources</option>
@@ -1812,8 +1810,8 @@
         <details id="visit-section" class="card section-card" open>
           <summary class="section-summary">
             <div class="section-summary-text">
-              <h2 id="visit-heading" class="section-summary-title">Single Visit View</h2>
-              <p class="section-note">Choose a hospital or clinic encounter to focus medications, labs, and reports on that visit.</p>
+              <h2 id="visit-heading" class="section-summary-title">Visit View &amp; Notes</h2>
+              <p class="section-note">Choose a hospital or clinic encounter to focus medications, labs, procedures, and visit notes on that visit.</p>
             </div>
             <span class="section-chevron" aria-hidden="true">▾</span>
           </summary>
@@ -1867,6 +1865,15 @@
                 </div>
               </dl>
             </div>
+
+            <details class="disclosure" style="margin-top: 1rem;">
+              <summary>Visit Notes &amp; Discharge Summaries</summary>
+              <div class="disclosure-body">
+                <p class="section-note" style="margin-bottom: 0.65rem;">Written summaries from a clinic or hospital visit.</p>
+                <div id="notes-restricted" class="notice notice-warn" hidden>Visit notes are hidden based on active permission rules.</div>
+                <ul id="documents-list" class="record-list"></ul>
+              </div>
+            </details>
           </div>
         </details>
 
@@ -2041,20 +2048,6 @@
             </div>
             <div id="procedures-restricted" class="notice notice-warn" hidden>Procedures are hidden based on active permission rules.</div>
             <ul id="procedures" class="summary-list" hidden></ul>
-          </div>
-        </details>
-
-        <details id="notes-section" class="card section-card">
-          <summary class="section-summary">
-            <div class="section-summary-text">
-              <h2 id="notes-heading" class="section-summary-title">Visit Notes &amp; Discharge Summaries</h2>
-              <p class="section-note">Written summaries from a clinic or hospital visit.</p>
-            </div>
-            <span class="section-chevron" aria-hidden="true">▾</span>
-          </summary>
-          <div class="section-body">
-            <div id="notes-restricted" class="notice notice-warn" hidden>Visit notes are hidden based on active permission rules.</div>
-            <ul id="documents-list" class="record-list"></ul>
           </div>
         </details>
 
