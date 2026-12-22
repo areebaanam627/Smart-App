@@ -1438,7 +1438,7 @@
 
     .jump-nav-links {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 0.4rem;
       flex: 1 1 auto;
     }
@@ -1721,9 +1721,11 @@
             <a href="#identity-section">Patient</a>
             <a href="#visit-section">Visit View</a>
             <a href="#appointments-section">Appointments</a>
-            <a href="#medications-section">Medicines</a>
+            <a href="#medications-section">Medications</a>
             <a href="#results-section">Tests &amp; Labs</a>
-            <a href="#summary-section">Health Summary</a>
+            <a href="#summary-section">Conditions</a>
+            <a href="#allergies-section">Allergies</a>
+            <a href="#procedures-section">Procedures</a>
             <a href="#notes-section">Visit Notes</a>
             <a href="#shl-section">Share Link</a>
             <a id="nav-manage-caregivers" href="#manage-caregivers-section">Caregiver Access</a>
@@ -1732,12 +1734,14 @@
           <div class="jump-nav-dropdown">
             <label for="section-jump-select">Jump to:</label>
             <select id="section-jump-select">
-              <option value="#identity-section">Patient</option>
+              <option value="#identity-section">Patient Details</option>
               <option value="#visit-section">Visit View</option>
               <option value="#appointments-section">Appointments</option>
-              <option value="#medications-section">Medicines</option>
+              <option value="#medications-section">Medications</option>
               <option value="#results-section">Tests &amp; Labs</option>
-              <option value="#summary-section">Health Summary</option>
+              <option value="#summary-section">Health Condition Summary</option>
+              <option value="#allergies-section">Allergies &amp; Reactions</option>
+              <option value="#procedures-section">Procedures</option>
               <option value="#notes-section">Visit Notes</option>
               <option value="#shl-section">Share Link</option>
               <option id="jump-opt-manage-caregivers" value="#manage-caregivers-section">Caregiver Access</option>
@@ -1754,14 +1758,14 @@
             <span class="glance-link">View appointments →</span>
           </a>
           <a class="glance-tile" href="#medications-section">
-            <span class="glance-label">Medicines Listed</span>
+            <span class="glance-label">Medications Listed</span>
             <span class="glance-value" id="glance-meds">Checking…</span>
-            <span class="glance-link">Review medicines →</span>
+            <span class="glance-link">Review medications →</span>
           </a>
-          <a class="glance-tile" href="#summary-section">
+          <a class="glance-tile" href="#allergies-section">
             <span class="glance-label">Allergies</span>
             <span class="glance-value" id="glance-allergies">Checking…</span>
-            <span class="glance-link">Review health summary →</span>
+            <span class="glance-link">Review allergies →</span>
           </a>
         </div>
 
@@ -1809,7 +1813,7 @@
           <summary class="section-summary">
             <div class="section-summary-text">
               <h2 id="visit-heading" class="section-summary-title">Single Visit View</h2>
-              <p class="section-note">Choose a hospital or clinic encounter to focus medicines, labs, and reports on that visit.</p>
+              <p class="section-note">Choose a hospital or clinic encounter to focus medications, labs, and reports on that visit.</p>
             </div>
             <span class="section-chevron" aria-hidden="true">▾</span>
           </summary>
@@ -1885,22 +1889,22 @@
         <details id="medications-section" class="card section-card" open>
           <summary class="section-summary">
             <div class="section-summary-text">
-              <h2 id="medications-heading" class="section-summary-title">Medicines</h2>
-              <p class="section-note" id="medications-scope-note">Prescribed medicines, pharmacy pickups, and medicines the patient reports taking.</p>
+              <h2 id="medications-heading" class="section-summary-title">Medications</h2>
+              <p class="section-note" id="medications-scope-note">Prescribed medications, pharmacy pickups, and medications the patient reports taking.</p>
             </div>
             <span class="section-chevron" aria-hidden="true">▾</span>
           </summary>
           <div class="section-body">
             <div id="meds-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
               <span class="spinner" aria-hidden="true"></span>
-              <span>Loading medicines…</span>
+              <span>Loading medications…</span>
             </div>
 
-            <div id="meds-restricted" class="notice notice-warn" hidden>Medicines are hidden based on active permission rules.</div>
+            <div id="meds-restricted" class="notice notice-warn" hidden>Medications are hidden based on active permission rules.</div>
 
             <div id="meds-content">
               <div class="subsection">
-                <h3>Prescribed Medicines</h3>
+                <h3>Prescribed Medications</h3>
                 <ul id="med-requests-list" class="record-list"></ul>
               </div>
               <div class="subsection">
@@ -1978,18 +1982,18 @@
         <details id="summary-section" class="card section-card">
           <summary class="section-summary">
             <div class="section-summary-text">
-              <h2 id="summary-heading" class="section-summary-title">Health Summary</h2>
-              <p class="section-note">A simple list of health conditions, allergies, medicines, and vaccines to bring to an appointment.</p>
+              <h2 id="summary-heading" class="section-summary-title">Health Condition Summary</h2>
+              <p class="section-note">A simple list of health conditions and vaccines to bring to an appointment.</p>
             </div>
             <span class="section-chevron" aria-hidden="true">▾</span>
           </summary>
           <div class="section-body">
             <div id="summary-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
               <span class="spinner" aria-hidden="true"></span>
-              <span>Loading health summary…</span>
+              <span>Loading health condition summary…</span>
             </div>
 
-            <div id="visits-restricted" class="notice notice-warn" hidden>Health history, conditions, allergies, procedures, vaccines, and visit notes are hidden based on active permission rules.</div>
+            <div id="visits-restricted" class="notice notice-warn" hidden>Health conditions and vaccines are hidden based on active permission rules.</div>
 
             <div id="summary-content" class="summary-grid" hidden>
               <div>
@@ -1997,22 +2001,46 @@
                 <ul id="problems" class="summary-list"></ul>
               </div>
               <div>
-                <h3>Allergies &amp; Reactions</h3>
-                <ul id="allergies" class="summary-list"></ul>
-              </div>
-              <div>
-                <h3>Medicines</h3>
-                <ul id="medications" class="summary-list"></ul>
-              </div>
-              <div>
-                <h3>Procedures</h3>
-                <ul id="procedures" class="summary-list"></ul>
-              </div>
-              <div>
                 <h3>Vaccines</h3>
                 <ul id="immunizations" class="summary-list"></ul>
               </div>
             </div>
+          </div>
+        </details>
+
+        <details id="allergies-section" class="card section-card">
+          <summary class="section-summary">
+            <div class="section-summary-text">
+              <h2 id="allergies-heading" class="section-summary-title">Allergies &amp; Reactions</h2>
+              <p class="section-note">Known allergies, reactions, and severity.</p>
+            </div>
+            <span class="section-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="section-body">
+            <div id="allergies-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading allergies…</span>
+            </div>
+            <div id="allergies-restricted" class="notice notice-warn" hidden>Allergies and reactions are hidden based on active permission rules.</div>
+            <ul id="allergies" class="summary-list" hidden></ul>
+          </div>
+        </details>
+
+        <details id="procedures-section" class="card section-card">
+          <summary class="section-summary">
+            <div class="section-summary-text">
+              <h2 id="procedures-heading" class="section-summary-title">Procedures</h2>
+              <p class="section-note">Past surgeries, treatments, and clinical procedures.</p>
+            </div>
+            <span class="section-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="section-body">
+            <div id="procedures-loading" class="notice notice-loading" role="status" aria-live="polite" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading procedures…</span>
+            </div>
+            <div id="procedures-restricted" class="notice notice-warn" hidden>Procedures are hidden based on active permission rules.</div>
+            <ul id="procedures" class="summary-list" hidden></ul>
           </div>
         </details>
 
@@ -2121,7 +2149,7 @@
                 <div class="checkbox-list">
                   <label class="checkbox-item">
                     <input type="checkbox" id="patient-grant-meds">
-                    <span><strong>Medicines</strong> — prescribed, picked up at the pharmacy, and reported by you</span>
+                    <span><strong>Medications</strong> — prescribed, picked up at the pharmacy, and reported by you</span>
                   </label>
                   <label class="checkbox-item">
                     <input type="checkbox" id="patient-grant-labs">
@@ -2129,7 +2157,7 @@
                   </label>
                   <label class="checkbox-item">
                     <input type="checkbox" id="patient-grant-visits">
-                    <span><strong>Visits, Appointments &amp; Health History</strong> — past visits, conditions, allergies, vaccines, and visit notes</span>
+                    <span><strong>Visits, Appointments &amp; Health History</strong> — past visits, conditions, allergies, procedures, vaccines, and visit notes</span>
                   </label>
                 </div>
               </fieldset>
@@ -2158,20 +2186,9 @@
             <h3 style="margin-top: 0.5rem;">Caregivers You Have Authorized</h3>
             <p id="patient-grants-empty" class="section-note">You have not granted access to any caregivers yet.</p>
             <ul id="patient-grants-list" class="record-list"></ul>
-          </div>
-        </details>
 
-        <details id="caregiver-section" class="card section-card">
-          <summary class="section-summary">
-            <div class="section-summary-text">
-              <h2 id="caregiver-heading" class="section-summary-title">Privacy, Caregiver Access &amp; Sources</h2>
-              <p class="section-note">See who has permission to view this record, the care team, where data came from, and recent activity.</p>
-            </div>
-            <span class="section-chevron" aria-hidden="true">▾</span>
-          </summary>
-          <div class="section-body">
-            <details class="disclosure" open>
-              <summary>Caregiver &amp; Permission</summary>
+            <details class="disclosure" style="margin-top: 1.25rem;">
+              <summary>Caregiver &amp; Permission Records (FHIR Server)</summary>
               <div class="disclosure-body">
                 <h3>Authorized Caregiver(s)</h3>
                 <ul id="related-persons-list" class="record-list"></ul>
@@ -2179,8 +2196,19 @@
                 <ul id="consents-list" class="record-list"></ul>
               </div>
             </details>
+          </div>
+        </details>
 
-            <details class="disclosure">
+        <details id="caregiver-section" class="card section-card">
+          <summary class="section-summary">
+            <div class="section-summary-text">
+              <h2 id="caregiver-heading" class="section-summary-title">Privacy &amp; Sources</h2>
+              <p class="section-note">See the care team, where data came from, and recent activity.</p>
+            </div>
+            <span class="section-chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="section-body">
+            <details class="disclosure" open>
               <summary>Care Team &amp; Clinics</summary>
               <div class="disclosure-body">
                 <ul id="care-team-list" class="record-list"></ul>
@@ -2712,7 +2740,7 @@
         }
       }
       if (isCategoryAllowed("medications")) {
-        parts.push(appState.medicationRequests.length + " prescribed medicine" + (appState.medicationRequests.length === 1 ? "" : "s") + " listed.");
+        parts.push(appState.medicationRequests.length + " prescribed medication" + (appState.medicationRequests.length === 1 ? "" : "s") + " listed.");
       }
       if (isCategoryAllowed("labs")) {
         var bp = buildBloodPressureRow(appState.targetedObservations);
@@ -2947,7 +2975,7 @@
         li.appendChild(top);
 
         var cats = [];
-        if (grant.allowed && grant.allowed.medications) cats.push("Medicines");
+        if (grant.allowed && grant.allowed.medications) cats.push("Medications");
         if (grant.allowed && grant.allowed.labs) cats.push("Lab Tests & Measurements");
         if (grant.allowed && grant.allowed.visits) cats.push("Visits & Health History");
 
@@ -3511,6 +3539,8 @@
       document.getElementById("results-loading").hidden = false;
       document.getElementById("meds-loading").hidden = false;
       document.getElementById("summary-loading").hidden = false;
+      document.getElementById("allergies-loading").hidden = false;
+      document.getElementById("procedures-loading").hidden = false;
 
       var a11yActions = document.getElementById("a11y-record-actions");
       if (a11yActions) a11yActions.hidden = false;
@@ -3718,7 +3748,7 @@
           medsEl.textContent = "Unavailable";
         } else {
           var totalMeds = appState.medicationRequests.length + appState.medicationStatements.length;
-          medsEl.textContent = totalMeds + (totalMeds === 1 ? " medicine" : " medicines");
+          medsEl.textContent = totalMeds + (totalMeds === 1 ? " medication" : " medications");
         }
       }
     }
@@ -4171,7 +4201,7 @@
     // Reads: filtered medication arrays and resolved Medication / Practitioner / Organization records.
     // What the user sees: a complete medication picture in plain language.
     function renderMedications(requests, dispenses, statements) {
-      renderListItems("med-requests-list", requests, "Prescribed medication records not found for this view. This does not mean the patient is not taking any medicines.", function (req) {
+      renderListItems("med-requests-list", requests, "Prescribed medication records not found for this view. This does not mean the patient is not taking any medications.", function (req) {
         var medResource = resolveResource(req.medicationReference);
         var name = medicationName(req, medResource);
         var status = req.status ? formatStatusLabel(req.status) : "";
@@ -4423,19 +4453,25 @@
       });
     }
 
-    // Renders the International Patient Summary sections (Conditions, Allergies, Medications, Immunizations).
+    // Renders the Health Condition Summary (Conditions, Immunizations), Allergies, and Procedures sections.
     // Requests: none.
     // Reads: appState arrays respecting active Consent filters.
-    // What the user sees: clear IPS sections preserved from the baseline app.
+    // What the user sees: dedicated, non-redundant tabs for conditions, allergies, and procedures.
     function renderSummarySections() {
       document.getElementById("summary-loading").hidden = true;
+      document.getElementById("allergies-loading").hidden = true;
+      document.getElementById("procedures-loading").hidden = true;
+
       var visitsAllowed = isCategoryAllowed("visits");
       document.getElementById("visits-restricted").hidden = visitsAllowed;
-      document.getElementById("summary-content").hidden = !visitsAllowed && !isCategoryAllowed("medications");
+      document.getElementById("summary-content").hidden = !visitsAllowed;
+      document.getElementById("allergies-restricted").hidden = visitsAllowed;
+      document.getElementById("allergies").hidden = !visitsAllowed;
+      document.getElementById("procedures-restricted").hidden = visitsAllowed;
+      document.getElementById("procedures").hidden = !visitsAllowed;
 
       if (visitsAllowed) {
         var condStatus = appState.searchStatus && appState.searchStatus.condition;
-        var allergyStatus = appState.searchStatus && appState.searchStatus.allergy;
         var procStatus = appState.searchStatus && appState.searchStatus.procedure;
         var immStatus = appState.searchStatus && appState.searchStatus.immunization;
 
@@ -4476,15 +4512,6 @@
         fillSummaryList("allergies", [], function () { return ""; }, "Hidden by permission rules");
         fillSummaryList("procedures", [], function () { return ""; }, "Hidden by permission rules");
         fillSummaryList("immunizations", [], function () { return ""; }, "Hidden by permission rules");
-      }
-
-      if (isCategoryAllowed("medications")) {
-        var medStatus = appState.searchStatus && appState.searchStatus.medicationRequest;
-        fillSummaryList("medications", appState.medicationRequests, function (item) {
-          return medicationName(item, resolveResource(item.medicationReference));
-        }, medStatus && !medStatus.ok ? "Medication records unavailable from this server. This does not mean the patient is not taking any medicines." : "Medication records not found. This does not mean the patient is not taking any medicines.");
-      } else {
-        fillSummaryList("medications", [], function () { return ""; }, "Hidden by permission rules");
       }
     }
 
@@ -4743,7 +4770,7 @@
       });
 
       var hidden = [];
-      if (!allowed.medications) hidden.push("medicines");
+      if (!allowed.medications) hidden.push("medications");
       if (!allowed.labs) hidden.push("lab tests");
       if (!allowed.visits) hidden.push("visits & health history");
       return {
