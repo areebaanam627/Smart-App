@@ -2188,16 +2188,6 @@
             <h3 style="margin-top: 0.5rem;">Caregivers You Have Authorized</h3>
             <p id="patient-grants-empty" class="section-note">You have not granted access to any caregivers yet.</p>
             <ul id="patient-grants-list" class="record-list"></ul>
-
-            <details class="disclosure" style="margin-top: 1.25rem;">
-              <summary>Caregiver &amp; Permission Records (FHIR Server)</summary>
-              <div class="disclosure-body">
-                <h3>Authorized Caregiver(s)</h3>
-                <ul id="related-persons-list" class="record-list"></ul>
-                <h3 style="margin-top: 0.95rem;">Active Permission Rules</h3>
-                <ul id="consents-list" class="record-list"></ul>
-              </div>
-            </details>
           </div>
         </details>
 
@@ -2855,7 +2845,8 @@
       });
     }
 
-    var GRANTS_STORE_KEY = "smart_app_caregiver_grants_v1";
+    var GRANTS_STORE_KEY = "smart_app_caregiver_grants_v2";
+    try { localStorage.removeItem("smart_app_caregiver_grants_v1"); } catch (e) {}
 
     // Reads all patient-managed caregiver grants stored for a given patientId.
     function readCaregiverGrants(patientId) {
@@ -4580,74 +4571,11 @@
       });
     }
 
-    // Populates supporting architecture disclosures (RelatedPerson, Consent, Care Team, Provenance, AuditEvent).
+    // Populates supporting architecture disclosures (Care Team, Provenance, AuditEvent).
     // Requests: none.
     // Reads: supporting resource arrays and appState.resourceMap.
-    // What the user sees: transparent caregiver, consent, facility, source, and access audit information.
+    // What the user sees: transparent care team, source, and access audit information.
     function renderCaregiverSection() {
-      var recentCaregivers = (appState.relatedPersons || []).slice().sort(function (a, b) {
-        var ta = Date.parse((a && ((a.period && a.period.start) || (a.meta && a.meta.lastUpdated))) || "") || 0;
-        var tb = Date.parse((b && ((b.period && b.period.start) || (b.meta && b.meta.lastUpdated))) || "") || 0;
-        return tb - ta;
-      }).slice(0, 5);
-
-      renderListItems("related-persons-list", recentCaregivers, "Caregiver records not found on this server. This does not mean the patient has no authorized caregivers or Substitute Decision-Makers.", function (rp) {
-        var rel = (rp.relationship || []).map(codeText).filter(Boolean).join(", ");
-        var period = formatPeriod(rp.period);
-        return {
-          title: formatName(rp),
-          badgeText: rp.active === false ? "Inactive" : "Active",
-          badgeClass: rp.active === false ? "badge" : "badge-ok",
-          detail: [rel ? "Relationship: " + rel : "", period !== "Not recorded" ? "Period: " + period : ""].filter(Boolean).join(" · ")
-        };
-      });
-
-      var recentConsents = (appState.consents || []).slice().sort(function (a, b) {
-        var ta = Date.parse((a && (a.dateTime || (a.provision && a.provision.period && a.provision.period.start) || (a.meta && a.meta.lastUpdated))) || "") || 0;
-        var tb = Date.parse((b && (b.dateTime || (b.provision && b.provision.period && b.provision.period.start) || (b.meta && b.meta.lastUpdated))) || "") || 0;
-        return tb - ta;
-      }).slice(0, 5);
-
-      renderListItems("consents-list", recentConsents, "Permission rule records not found on this server. This does not mean no privacy preferences exist; showing data permitted by your current sign-in.", function (c) {
-        var period = c.provision && c.provision.period ? formatPeriod(c.provision.period) : "Not specified";
-        var cats = (c.category || []).map(codeText).filter(Boolean).join(", ");
-        var policyText = (c.policyRule && c.policyRule.text) || codeText(c.scope) || "";
-        var isSdm = /Substitute Decision-Maker/i.test(policyText);
-
-        var actors = (c.provision && Array.isArray(c.provision.actor))
-          ? c.provision.actor.map(function (a) { return resolveDisplay(a && a.reference); }).filter(Boolean)
-          : [];
-        var recipient = actors.join(", ");
-
-        var performers = (c.performer || []).map(function (p) {
-          if (p && p.reference === "Patient/" + appState.patientId) {
-            return appState.role === "patient" ? "You (Patient)" : formatName(appState.patient);
-          }
-          return resolveDisplay(p);
-        }).filter(Boolean);
-        var grantor = performers.join(", ");
-
-        var detailParts = ["Effective: " + period];
-        if (isSdm) {
-          detailParts.push("Authorized by: " + (grantor || recipient || "Substitute Decision-Maker") + " (SDM)");
-        } else {
-          if (recipient) detailParts.push("Granted to: " + recipient);
-          // Avoid repeating the caregiver as grantor on older sandbox Consent records where performer === actor
-          if (grantor && grantor !== recipient) {
-            detailParts.push("Granted by: " + grantor);
-          } else {
-            detailParts.push("Granted by: " + (appState.role === "patient" ? "You (Patient)" : formatName(appState.patient)));
-          }
-        }
-
-        return {
-          title: cats || codeText(c.scope) || "Consent directive",
-          badgeText: c.status ? formatStatusLabel(c.status) : "",
-          badgeClass: c.status === "active" ? "badge-ok" : "badge",
-          detail: detailParts.join(" · ")
-        };
-      });
-
       var team = [];
       Object.keys(appState.resourceMap).forEach(function (key) {
         var res = appState.resourceMap[key];
