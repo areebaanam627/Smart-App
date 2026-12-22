@@ -1742,7 +1742,7 @@
           <a class="glance-tile" href="#summary-section">
             <span class="glance-label">Allergies</span>
             <span class="glance-value" id="glance-allergies">Checking…</span>
-            <span class="glance-link">Check safety →</span>
+            <span class="glance-link">Review health summary →</span>
           </a>
         </div>
 
@@ -1783,11 +1783,6 @@
                 <dd id="patient-health-card">Not recorded</dd>
               </div>
             </dl>
-
-            <div id="safety-banner" class="safety-banner" role="region" aria-label="Medication safety context">
-              <span id="safety-badge" class="badge">Allergies</span>
-              <span id="safety-text">Checking allergy records…</span>
-            </div>
           </div>
         </details>
 
@@ -3624,7 +3619,6 @@
             appState.consentFilter = { active: false, restrict: false, allowed: { medications: true, labs: true, visits: true }, summary: "" };
           }
           renderConsentBanner();
-          renderSafetyBanner();
           renderEncounterSelector();
           renderAppointments();
           renderKeyResults(obsOutcome);
@@ -3966,47 +3960,6 @@
       var masked = formatMaskedHealthCard(patient);
       document.getElementById("patient-id-label").textContent = masked.label;
       document.getElementById("patient-health-card").textContent = masked.value;
-    }
-
-    // Shows the Medication Safety Context alert strip immediately under Patient identity.
-    // Requests: none.
-    // Reads: appState.allergies.
-    // What the user sees: active allergies summarized with text (never color alone).
-    function renderSafetyBanner() {
-      var banner = document.getElementById("safety-banner");
-      var badge = document.getElementById("safety-badge");
-      var text = document.getElementById("safety-text");
-
-      if (!isCategoryAllowed("visits")) {
-        banner.className = "safety-banner";
-        badge.className = "badge";
-        badge.textContent = "Allergies hidden";
-        text.textContent = "Allergies and health history are hidden based on active permission rules.";
-        return;
-      }
-
-      var allergyStatus = appState.searchStatus && appState.searchStatus.allergy;
-      if (allergyStatus && !allergyStatus.ok) {
-        banner.className = "safety-banner";
-        badge.className = "badge badge-warn";
-        badge.textContent = "Allergy record not found";
-        text.textContent = "Allergy record not found. This does not mean the patient does not have allergies.";
-        return;
-      }
-
-      if (!appState.allergies.length) {
-        banner.className = "safety-banner";
-        badge.className = "badge badge-warn";
-        badge.textContent = "Allergy record not found";
-        text.textContent = "Allergy record not found. This does not mean the patient does not have allergies.";
-        return;
-      }
-
-      var names = appState.allergies.slice(0, 3).map(function (a) { return codeText(a.code) || "Unnamed substance"; });
-      banner.className = "safety-banner has-allergies";
-      badge.className = "badge badge-warn";
-      badge.textContent = appState.allergies.length + (appState.allergies.length === 1 ? " allergy recorded" : " allergies recorded");
-      text.textContent = "Safety note: " + names.join(", ") + (appState.allergies.length > 3 ? ", and more below." : ".");
     }
 
     // Populates the Visit / Encounter dropdown selector.
