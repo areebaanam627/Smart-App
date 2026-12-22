@@ -13,16 +13,16 @@ Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub
 - **What users can do:**
   - **Patients** sign in to view a unified record (At-a-Glance overview tiles with **Review health summary**, patient details, single-visit view, appointments, prescribed/dispensed/patient-reported medications, key vitals & lipids, grouped lab reports, health summary, visit notes) and manage caregiver permissions under **Manage Caregiver Access** (granting opt-in category access, editing, or revoking anytime per Ontario **PHIPA s. 18 & s. 19**, displaying the 5 most recent caregivers).
   - **Caregivers** sign in with their name; if the patient granted access, Tandem loads only the permitted categories (**PHIPA s. 30(2)** data minimization). If not yet granted, Tandem directs them to ask the patient—or, if legally authorized under **PHIPA s. 23**, confirm Substitute Decision-Maker authority and **PHIPA s. 26** duty.
-  - **Accessibility & Sharing:** WCAG 2.0 Level AA compliant (Light, Higher Contrast, Dark Mode, Dark High-Contrast, `90%–160%` text size stepper, read-aloud summary, print, keyboard skip links) persisted across all pages, plus encrypted **SMART Health Link (SHL)** / QR sharing. This allows low-tech literacy individuals to navigate easily through the application.
+  - **Accessibility & Sharing:** WCAG 2.0 Level AA compliant (Light, Higher Contrast, Dark Mode, Dark High-Contrast, `90%–160%` text size stepper, read-aloud summary, print, keyboard skip links) persisted across all pages, with mobile-safe viewport popover positioning, `≥ 44px` touch targets, and `≥ 16px` form controls for iOS/Android, plus encrypted **SMART Health Link (SHL)** / QR sharing. This allows low-tech literacy individuals to navigate easily through the application.
 
 ---
 
 ## 2. FHIR R4 Sandbox & Data Retrieval
 
 - **Sandbox:** SMART Health IT R4 (`https://launch.smarthealthit.org/v/r4/sim/.../fhir`)
-- **Core Clinical Resources:** `Patient`, `Encounter` (`_include=Encounter:service-provider&_include=Encounter:participant&_include=Encounter:location`), `Appointment`, `MedicationRequest` (`_include=MedicationRequest:medication`), `MedicationDispense`, `MedicationStatement`, `Medication`, `Observation` (targeted LOINC `8302-2`, `85354-9`/`55284-4`, `8480-6`, `8462-4`, `2085-9`, `13457-7` + `category=laboratory`), `DiagnosticReport`, `Condition`, `AllergyIntolerance`, `Immunization`, `DocumentReference`.
+- **Core Clinical Resources:** `Patient`, `Encounter` (`_include=Encounter:service-provider&_include=Encounter:participant&_include=Encounter:location`), `Appointment`, `MedicationRequest` (`_include=MedicationRequest:medication`), `MedicationDispense`, `MedicationStatement`, `Medication`, `Observation` (targeted LOINC `8302-2`, `85354-9`/`55284-4`, `8480-6`, `8462-4`, `2085-9`, `13457-7` + `category=laboratory`), `DiagnosticReport`, `Condition`, `Procedure`, `AllergyIntolerance`, `Immunization`, `DocumentReference`.
 - **Supporting Architecture Resources:** `RelatedPerson`, `Consent`, `Practitioner`, `PractitionerRole`, `Organization`, `Location`, `Provenance`, `AuditEvent`, `CapabilityStatement` (`metadata?_format=json`), and `Bundle` / `Composition` (for IPS & Visit Brief).
-- **How resources connect:** `loadAllData()` reads `Patient` and `CapabilityStatement` first. `loadClinicalData()` gates clinical searches by active caregiver `Consent` categories, resolves missing references in `resolveMissingReferences()`, and supports single-visit filtering (`selectEncounter()` querying `MedicationRequest?encounter=...`, `Observation?encounter=...`, `DiagnosticReport?encounter=...`, `DocumentReference?encounter=...` with date-window fallback).
+- **How resources connect:** `loadAllData()` reads `Patient` and `CapabilityStatement` first. `loadClinicalData()` gates clinical searches by active caregiver `Consent` categories, resolves missing references in `resolveMissingReferences()`, and supports single-visit filtering (`selectEncounter()` querying `MedicationRequest?encounter=...`, `Observation?encounter=...`, `DiagnosticReport?encounter=...`, `DocumentReference?encounter=...`, `Procedure?encounter=...` with date-window fallback).
 
 ---
 
@@ -33,7 +33,7 @@ Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub
 | **Launch type** | **Standalone launch** (also supports EHR launch when `?iss=` is supplied). Starts from `index.html` → `launch.html` (or directly `launch.html`). |
 | **FHIR server base URL (`iss`)** | Defaults to SMART Health IT R4 (`https://launch.smarthealthit.org/v/r4/sim/.../fhir`) or uses `?iss=` query param. `fhirclient@3.0.1` discovers `.well-known/smart-configuration` / `metadata` automatically. |
 | **Client ID** | `"my_web_app"` (public client ID identifying the app to the sandbox; not a secret or access token). |
-| **Scopes** | `launch/patient openid fhirUser` + `.read` scopes for all clinical/supporting resources above, plus `patient/RelatedPerson.write` and `patient/Consent.write` for recording/revoking PHIPA caregiver `Consent` directives. |
+| **Scopes** | `launch/patient openid fhirUser` + `.read` scopes for all clinical/supporting resources above (including `patient/Procedure.read`), plus `patient/RelatedPerson.write` and `patient/Consent.write` for recording/revoking PHIPA caregiver `Consent` directives. |
 | **Redirect URI** | `"index.html"` (relative to `launch.html`, resolving to `https://areebaanam627.github.io/Tandem/index.html`; must match the authorization server's allowed redirect URI). |
 | **Starting authorization** | `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })` in `launch.html` (`startAuthorize()`). |
 | **Completing authorization** | `FHIR.oauth2.ready()` in `index.html` exchanges the authorization `code` for an access token, sets `client.patient.id`, and passes the authorized client to `loadAllData(client)`. |
@@ -54,7 +54,7 @@ Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub
 ## 4. Accurate Presentation & Missing / Unavailable Data
 
 - **Defensive formatting:** `formatName()` handles missing `given` arrays and falls back to `text` or `"Not recorded"`. Missing observation values display `"Not recorded"`.
-- **Not Found / Unavailable vs. Clinical Negation:** `appState.searchStatus` tracks `safeSearch()` and observation query outcomes. Whether `AllergyIntolerance` returns `0` records or is unavailable, Tandem displays **"Allergy record not found. This does not mean the patient does not have allergies."** Equivalent non-assuming `"not found"` messages are used across lab results, lab reports, medications, conditions, immunizations, appointments, caregiver records, and permission rules.
+- **Not Found / Unavailable vs. Clinical Negation:** `appState.searchStatus` tracks `safeSearch()` and observation query outcomes. Whether `AllergyIntolerance` returns `0` records or is unavailable, Tandem displays **"Allergy record not found. This does not mean the patient does not have allergies."** Equivalent non-assuming `"not found"` messages are used across lab results, lab reports, medications, conditions, procedures, immunizations, appointments, caregiver records, and permission rules.
 
 ---
 

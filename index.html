@@ -463,7 +463,7 @@
       min-height: 2.75rem;
       padding: 0.45rem 0.7rem;
       font: inherit;
-      font-size: 0.96rem;
+      font-size: max(1rem, 16px);
       color: var(--text);
       background-color: var(--surface);
       border: 1px solid var(--border-strong);
@@ -708,6 +708,7 @@
       margin-top: 1rem;
       padding: 0.85rem;
       display: inline-block;
+      max-width: 100%;
       background-color: #ffffff;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -913,6 +914,7 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .a11y-trigger:hover {
@@ -933,6 +935,18 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
     }
 
+    @media (max-width: 640px) {
+      .a11y-popover {
+        position: fixed;
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        max-width: none;
+        max-height: calc(100dvh - 5.5rem);
+        overflow-y: auto;
+      }
+    }
+
     .a11y-popover-title {
       margin: 0 0 0.75rem;
       font-size: 0.96rem;
@@ -942,9 +956,10 @@
 
     .a11y-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.5rem 0.75rem;
       padding: 0.6rem 0;
       border-bottom: 1px solid var(--border);
     }
@@ -970,8 +985,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 2.5rem;
-      height: 2.5rem;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
       font: inherit;
       font-size: 1.2rem;
       font-weight: 700;
@@ -980,6 +995,7 @@
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .stepper-btn:hover:not(:disabled) {
@@ -1006,7 +1022,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      min-height: 2.5rem;
+      min-height: 2.75rem;
       padding: 0.2rem 0.35rem;
       background: transparent;
       border: 0;
@@ -1015,6 +1031,7 @@
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .switch-track {
@@ -1175,7 +1192,7 @@
       min-height: 2.75rem;
       padding: 0.45rem 0.7rem;
       font: inherit;
-      font-size: 0.98rem;
+      font-size: max(1rem, 16px);
       color: var(--text);
       background-color: var(--surface);
       border: 1px solid var(--border-strong);
@@ -1296,12 +1313,13 @@
 
     .floating-top-btn {
       position: fixed;
-      right: 1rem;
-      bottom: 1rem;
+      right: calc(1rem + env(safe-area-inset-right, 0px));
+      bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
       z-index: 30;
       min-height: 2.75rem;
       padding: 0.55rem 1rem;
       box-shadow: 0 4px 12px rgba(21, 32, 43, 0.22);
+      touch-action: manipulation;
     }
 
     .share-link-header {
@@ -1971,7 +1989,7 @@
               <span>Loading health summary…</span>
             </div>
 
-            <div id="visits-restricted" class="notice notice-warn" hidden>Health history, conditions, allergies, vaccines, and visit notes are hidden based on active permission rules.</div>
+            <div id="visits-restricted" class="notice notice-warn" hidden>Health history, conditions, allergies, procedures, vaccines, and visit notes are hidden based on active permission rules.</div>
 
             <div id="summary-content" class="summary-grid" hidden>
               <div>
@@ -1985,6 +2003,10 @@
               <div>
                 <h3>Medicines</h3>
                 <ul id="medications" class="summary-list"></ul>
+              </div>
+              <div>
+                <h3>Procedures</h3>
+                <ul id="procedures" class="summary-list"></ul>
               </div>
               <div>
                 <h3>Vaccines</h3>
@@ -2245,6 +2267,7 @@
       medicationStatements: [],
       conditions: [],
       allergies: [],
+      procedures: [],
       immunizations: [],
       documents: [],
       relatedPersons: [],
@@ -2261,6 +2284,7 @@
         medicationStatements: [],
         labObservations: [],
         diagnosticReports: [],
+        procedures: [],
         documents: [],
         fallbackUsed: false
       }
@@ -2519,7 +2543,19 @@
         if (!a11yPopover || !a11yTrigger) return;
         a11yPopover.hidden = !isOpen;
         a11yTrigger.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen && window.innerWidth <= 640) {
+          var rect = a11yTrigger.getBoundingClientRect();
+          a11yPopover.style.top = Math.min(window.innerHeight - 160, Math.max(12, Math.round(rect.bottom + 8))) + "px";
+        } else {
+          a11yPopover.style.top = "";
+        }
       }
+
+      window.addEventListener("resize", function () {
+        if (a11yPopover && !a11yPopover.hidden) {
+          setPopoverOpen(true);
+        }
+      });
 
       if (a11yTrigger && a11yPopover) {
         a11yTrigger.addEventListener("click", function () {
@@ -3360,7 +3396,7 @@
         });
       }
       if (allowedFlags.visits) {
-        ["Encounter", "Appointment", "Condition", "AllergyIntolerance", "Immunization", "DocumentReference"].forEach(function (t) {
+        ["Encounter", "Appointment", "Condition", "Procedure", "AllergyIntolerance", "Immunization", "DocumentReference"].forEach(function (t) {
           permittedClasses.push({ system: FHIR_RESOURCE_TYPES_SYSTEM, code: t, display: t });
         });
       }
@@ -3561,7 +3597,8 @@
         safeSearch(client, "RelatedPerson", "RelatedPerson?patient=" + pid + "&_count=15"),
         safeSearch(client, "Consent", "Consent?patient=" + pid + "&_count=15"),
         safeSearch(client, "Provenance", "Provenance?patient=" + pid + "&_count=20"),
-        safeSearch(client, "AuditEvent", "AuditEvent?patient=" + pid + "&_count=20")
+        safeSearch(client, "AuditEvent", "AuditEvent?patient=" + pid + "&_count=20"),
+        allowVisitsFetch ? safeSearch(client, "Procedure", "Procedure?patient=" + pid + "&_sort=-date&_count=30") : emptySearch()
       ]).then(function (results) {
         var obsOutcome = results[0];
         appState.searchStatus = {
@@ -3575,7 +3612,8 @@
           condition: results[8],
           allergy: results[9],
           immunization: results[10],
-          document: results[11]
+          document: results[11],
+          procedure: results[16]
         };
         appState.targetedObservations = obsOutcome.ok ? extractResources(obsOutcome.bundle, "Observation") : [];
         appState.encounters = results[1].primary;
@@ -3593,6 +3631,7 @@
         appState.consents = results[13].primary;
         appState.provenances = results[14].primary;
         appState.auditEvents = results[15].primary;
+        appState.procedures = results[16].primary;
 
         if (appState.activeRelatedPersonResource) {
           var rpExists = appState.relatedPersons.some(function (rp) {
@@ -3831,7 +3870,8 @@
         isCategoryAllowed("medications") ? safeSearch(appState.client, "MedicationRequest", "MedicationRequest?encounter=" + encParam + "&_include=MedicationRequest:medication&_count=30") : emptyEncSearch(),
         isCategoryAllowed("labs") ? safeSearch(appState.client, "Observation", "Observation?encounter=" + encParam + "&category=laboratory&_sort=-date&_count=40") : emptyEncSearch(),
         isCategoryAllowed("labs") ? safeSearch(appState.client, "DiagnosticReport", "DiagnosticReport?encounter=" + encParam + "&_count=20") : emptyEncSearch(),
-        isCategoryAllowed("visits") ? safeSearch(appState.client, "DocumentReference", "DocumentReference?encounter=" + encParam + "&_count=20") : emptyEncSearch()
+        isCategoryAllowed("visits") ? safeSearch(appState.client, "DocumentReference", "DocumentReference?encounter=" + encParam + "&_count=20") : emptyEncSearch(),
+        isCategoryAllowed("visits") ? safeSearch(appState.client, "Procedure", "Procedure?encounter=" + encParam + "&_count=30") : emptyEncSearch()
       ]).then(function (encResults) {
         loadingEl.hidden = true;
         encResults.forEach(function (res) { indexResources(res.included); indexResources(res.primary); });
@@ -3841,6 +3881,7 @@
         var labs = encResults[1].primary;
         var reports = encResults[2].primary;
         var docs = encResults[3].primary;
+        var procs = encResults[4].primary;
 
         if (!medReqs.length) {
           var medsByDate = filterByEncounterDate(appState.medicationRequests, encounter, function (m) { return m.authoredOn; });
@@ -3858,6 +3899,12 @@
           var docsByDate = filterByEncounterDate(appState.documents, encounter, function (d) { return d.date; });
           if (docsByDate.length) { docs = docsByDate; fallbackUsed = true; }
         }
+        if (!procs.length) {
+          var procsByDate = filterByEncounterDate(appState.procedures, encounter, function (p) {
+            return p.performedDateTime || (p.performedPeriod && p.performedPeriod.start);
+          });
+          if (procsByDate.length) { procs = procsByDate; fallbackUsed = true; }
+        }
 
         var dispenses = appState.medicationDispenses.filter(function (d) {
           return referencesEncounter(d.context, encounter.id) || isWithinEncounterDate(d.whenHandedOver || d.whenPrepared, encounter);
@@ -3872,6 +3919,7 @@
           medicationStatements: statements,
           labObservations: labs,
           diagnosticReports: reports,
+          procedures: procs,
           documents: docs,
           fallbackUsed: fallbackUsed
         };
@@ -3900,6 +3948,7 @@
           medicationStatements: appState.medicationStatements,
           labObservations: appState.allLabObservations,
           diagnosticReports: appState.diagnosticReports,
+          procedures: appState.procedures,
           documents: appState.documents,
           fallbackUsed: fallbackUsed
         };
@@ -3946,6 +3995,7 @@
 
       document.getElementById("appointments-restricted").hidden = visitsAllowed;
       document.getElementById("appointments-body").hidden = !visitsAllowed;
+      renderSummarySections();
     }
 
     // Displays Patient identity including preferred language and masked health card/MRN.
@@ -4386,6 +4436,7 @@
       if (visitsAllowed) {
         var condStatus = appState.searchStatus && appState.searchStatus.condition;
         var allergyStatus = appState.searchStatus && appState.searchStatus.allergy;
+        var procStatus = appState.searchStatus && appState.searchStatus.procedure;
         var immStatus = appState.searchStatus && appState.searchStatus.immunization;
 
         fillSummaryList("problems", appState.conditions, function (item) {
@@ -4409,6 +4460,13 @@
           return parts.join(" · ");
         }, "Allergy record not found. This does not mean the patient does not have allergies.");
 
+        var procSource = appState.selectedEncounterId !== "all" ? (appState.viewData.procedures || []) : appState.procedures;
+        fillSummaryList("procedures", procSource, function (item) {
+          var dateStr = formatDisplayDate(item.performedDateTime || (item.performedPeriod && item.performedPeriod.start));
+          var status = item.status ? " — " + formatStatusLabel(item.status) : "";
+          return (codeText(item.code) || "Procedure") + status + (dateStr ? " (" + dateStr + ")" : "");
+        }, procStatus && !procStatus.ok ? "Procedure records unavailable from this server. This does not mean the patient has had no procedures." : "Procedure records not found. This does not mean the patient has had no procedures.");
+
         fillSummaryList("immunizations", appState.immunizations, function (item) {
           var dateStr = formatDisplayDate(item.occurrenceDateTime);
           return (codeText(item.vaccineCode) || "Immunization") + (dateStr ? " (" + dateStr + ")" : "");
@@ -4416,6 +4474,7 @@
       } else {
         fillSummaryList("problems", [], function () { return ""; }, "Hidden by permission rules");
         fillSummaryList("allergies", [], function () { return ""; }, "Hidden by permission rules");
+        fillSummaryList("procedures", [], function () { return ""; }, "Hidden by permission rules");
         fillSummaryList("immunizations", [], function () { return ""; }, "Hidden by permission rules");
       }
 
@@ -4660,7 +4719,7 @@
 
       var restrict = false;
       var allowed = { medications: true, labs: true, visits: true };
-      var visitKeywords = ["encounter", "appointment", "condition", "allergy", "immunization", "document"];
+      var visitKeywords = ["encounter", "appointment", "condition", "procedure", "allergy", "immunization", "document"];
 
       active.forEach(function (c) {
         var provision = c.provision;
@@ -4829,10 +4888,11 @@
       var problems = visitsOk ? appState.conditions.map(bundleEntry) : [];
       var allergies = visitsOk ? appState.allergies.map(bundleEntry) : [];
       var medications = isCategoryAllowed("medications") ? appState.medicationRequests.map(bundleEntry) : [];
+      var procedures = visitsOk ? appState.procedures.map(bundleEntry) : [];
       var immunizations = visitsOk ? appState.immunizations.map(bundleEntry) : [];
       var mergedObs = mergeObservations(appState.targetedObservations, appState.allLabObservations);
       var results = isCategoryAllowed("labs") ? mergedObs.map(bundleEntry) : [];
-      var entries = [patientEntry].concat(problems, allergies, medications, immunizations, results);
+      var entries = [patientEntry].concat(problems, allergies, medications, procedures, immunizations, results);
 
       var composition = {
         resourceType: "Composition",
@@ -4846,6 +4906,7 @@
           ipsSection("Problems", "11450-4", problems),
           ipsSection("Allergies and intolerances", "48765-2", allergies),
           ipsSection("Medications", "10160-0", medications),
+          ipsSection("History of procedures", "47519-4", procedures),
           ipsSection("Immunizations", "11369-6", immunizations),
           ipsSection("Results", "30954-2", results)
         ]
@@ -4856,7 +4917,7 @@
 
     // Builds a focused FHIR R4 Visit Brief document Bundle for the selected Encounter.
     // Requests: none.
-    // Reads: selected Encounter plus its linked medications, lab observations, conditions, and allergies.
+    // Reads: selected Encounter plus its linked medications, lab observations, conditions, procedures, and allergies.
     // What the user sees: a concise visit brief packaged for a clinician via SMART Health Link.
     function buildVisitBriefBundle() {
       var visitsOk = isCategoryAllowed("visits");
@@ -4866,8 +4927,9 @@
       var meds = isCategoryAllowed("medications") ? appState.viewData.medicationRequests.map(bundleEntry) : [];
       var labs = isCategoryAllowed("labs") ? appState.viewData.labObservations.map(bundleEntry) : [];
       var conds = visitsOk ? appState.conditions.map(bundleEntry) : [];
+      var procs = visitsOk ? (appState.viewData.procedures || []).map(bundleEntry) : [];
       var allergies = visitsOk ? appState.allergies.map(bundleEntry) : [];
-      var entries = [patientEntry].concat(encEntries, meds, labs, conds, allergies);
+      var entries = [patientEntry].concat(encEntries, meds, labs, conds, procs, allergies);
 
       var composition = {
         resourceType: "Composition",
@@ -4882,6 +4944,7 @@
           ipsSection("Medications", "10160-0", meds),
           ipsSection("Lab results", "30954-2", labs),
           ipsSection("Health conditions", "11450-4", conds),
+          ipsSection("Procedures", "47519-4", procs),
           ipsSection("Allergies and intolerances", "48765-2", allergies)
         ]
       };

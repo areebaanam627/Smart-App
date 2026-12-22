@@ -148,6 +148,7 @@
       min-height: 3rem;
       padding: 0.55rem 0.75rem;
       font: inherit;
+      font-size: max(1rem, 16px);
       color: var(--text);
       background-color: var(--surface);
       border: 2px solid var(--border-strong);
@@ -190,6 +191,7 @@
       border-radius: var(--radius-sm);
       border: 2px solid transparent;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .button-primary {
@@ -247,7 +249,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      min-height: 2.5rem;
+      min-height: 2.75rem;
       padding: 0.35rem 0.8rem;
       font: inherit;
       font-size: 0.9rem;
@@ -257,6 +259,7 @@
       border: 2px solid var(--border-strong);
       border-radius: 999px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .a11y-trigger:hover,
@@ -278,6 +281,18 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     }
 
+    @media (max-width: 640px) {
+      .a11y-popover {
+        position: fixed;
+        left: 0.75rem;
+        right: 0.75rem;
+        width: auto;
+        max-width: none;
+        max-height: calc(100dvh - 5.5rem);
+        overflow-y: auto;
+      }
+    }
+
     .a11y-popover-title {
       margin: 0 0 0.75rem;
       padding-bottom: 0.5rem;
@@ -288,9 +303,10 @@
 
     .a11y-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.5rem 0.75rem;
       padding: 0.5rem 0;
       border-bottom: 1px solid var(--border);
     }
@@ -304,8 +320,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 2.4rem;
-      min-height: 2.4rem;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
       font: inherit;
       font-size: 1.15rem;
       font-weight: 700;
@@ -314,6 +330,7 @@
       border: 2px solid var(--border-strong);
       border-radius: var(--radius-sm);
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .stepper-btn:hover:not(:disabled) {
@@ -328,7 +345,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      min-height: 2.4rem;
+      min-height: 2.75rem;
       padding: 0.2rem 0.35rem;
       font: inherit;
       font-size: 0.88rem;
@@ -338,6 +355,7 @@
       border: 0;
       border-radius: var(--radius-sm);
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .switch-track {
@@ -594,7 +612,17 @@
       function setOpen(open) {
         popover.hidden = !open;
         trigger.setAttribute("aria-expanded", String(open));
+        if (open && window.innerWidth <= 640) {
+          var rect = trigger.getBoundingClientRect();
+          popover.style.top = Math.min(window.innerHeight - 160, Math.max(12, Math.round(rect.bottom + 8))) + "px";
+        } else {
+          popover.style.top = "";
+        }
       }
+
+      window.addEventListener("resize", function () {
+        if (!popover.hidden) setOpen(true);
+      });
 
       trigger.addEventListener("click", function () { setOpen(popover.hidden); });
       document.addEventListener("click", function (e) { if (!popover.hidden && menu && !menu.contains(e.target)) setOpen(false); });
@@ -622,6 +650,7 @@
       "patient/Observation.read",
       "patient/DiagnosticReport.read",
       "patient/Condition.read",
+      "patient/Procedure.read",
       "patient/AllergyIntolerance.read",
       "patient/DocumentReference.read",
       "patient/Immunization.read",
