@@ -4545,7 +4545,7 @@
         return tb - ta;
       }).slice(0, 5);
 
-      renderListItems("related-persons-list", recentCaregivers, "No caregiver RelatedPerson records found on this sandbox.", function (rp) {
+      renderListItems("related-persons-list", recentCaregivers, "Caregiver records not found on this server. This does not mean the patient has no authorized caregivers or Substitute Decision-Makers.", function (rp) {
         var rel = (rp.relationship || []).map(codeText).filter(Boolean).join(", ");
         var period = formatPeriod(rp.period);
         return {
@@ -4562,7 +4562,7 @@
         return tb - ta;
       }).slice(0, 5);
 
-      renderListItems("consents-list", recentConsents, "No restricting Consent resource found on this server; showing data permitted by your sign-in scopes.", function (c) {
+      renderListItems("consents-list", recentConsents, "Permission rule records not found on this server. This does not mean no privacy preferences exist; showing data permitted by your current sign-in.", function (c) {
         var period = c.provision && c.provision.period ? formatPeriod(c.provision.period) : "Not specified";
         var cats = (c.category || []).map(codeText).filter(Boolean).join(", ");
         var policyText = (c.policyRule && c.policyRule.text) || codeText(c.scope) || "";
