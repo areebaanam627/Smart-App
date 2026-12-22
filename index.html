@@ -1955,7 +1955,7 @@
                   </thead>
                   <tbody id="labs-body"></tbody>
                 </table>
-                <p id="labs-empty" class="muted" hidden>No laboratory results recorded for this view.</p>
+                <p id="labs-empty" class="muted" hidden>Laboratory results not found for this view. This does not mean no tests have been done.</p>
               </div>
             </div>
           </div>
@@ -2673,7 +2673,7 @@
       var parts = [];
       parts.push("Health summary for " + formatName(appState.patient) + ".");
       if (isCategoryAllowed("visits")) {
-        parts.push(appState.allergies.length ? "Allergies recorded: " + appState.allergies.map(function (a) { return codeText(a.code) || "Unnamed allergy"; }).join(", ") + "." : "No allergies are recorded.");
+        parts.push(appState.allergies.length ? "Allergies recorded: " + appState.allergies.map(function (a) { return codeText(a.code) || "Unnamed allergy"; }).join(", ") + "." : "Allergy record not found. This does not mean the patient does not have allergies.");
         var nextAppt = findNextAppointment();
         if (nextAppt) {
           parts.push("Next appointment: " + (formatDateTime(nextAppt.start) || "Date pending") + ".");
@@ -3663,7 +3663,7 @@
           apptEl.textContent = "Unavailable";
         } else {
           var next = findNextAppointment();
-          apptEl.textContent = next ? (formatDisplayDate(next.start) || "Scheduled") : "None scheduled";
+          apptEl.textContent = next ? (formatDisplayDate(next.start) || "Scheduled") : "Not found";
         }
 
         var allergyStatus = appState.searchStatus && appState.searchStatus.allergy;
@@ -3672,7 +3672,7 @@
         } else {
           allergyEl.textContent = appState.allergies.length
             ? appState.allergies.length + " recorded"
-            : "None on file";
+            : "Record not found";
         }
       }
 
@@ -3989,18 +3989,16 @@
       if (allergyStatus && !allergyStatus.ok) {
         banner.className = "safety-banner";
         badge.className = "badge badge-warn";
-        badge.textContent = "Allergy record unavailable";
-        text.textContent = allergyStatus.unsupported
-          ? "This server does not support AllergyIntolerance queries. Do not assume the patient has no allergies."
-          : "Could not load allergy records from the server. Missing data does not mean the patient has no allergies.";
+        badge.textContent = "Allergy record not found";
+        text.textContent = "Allergy record not found. This does not mean the patient does not have allergies.";
         return;
       }
 
       if (!appState.allergies.length) {
         banner.className = "safety-banner";
-        badge.className = "badge badge-ok";
-        badge.textContent = "0 allergies on file";
-        text.textContent = "No allergy records were returned by this sandbox (verify directly with the patient or clinician).";
+        badge.className = "badge badge-warn";
+        badge.textContent = "Allergy record not found";
+        text.textContent = "Allergy record not found. This does not mean the patient does not have allergies.";
         return;
       }
 
@@ -4034,7 +4032,7 @@
 
       if (!appState.encounters.length) {
         select.disabled = true;
-        emptyEl.textContent = "No hospital or clinic encounters recorded for this patient yet.";
+        emptyEl.textContent = "Hospital or clinic encounter records not found for this patient.";
         emptyEl.hidden = false;
         return;
       }
@@ -4107,7 +4105,7 @@
       if (!appState.appointments.length) {
         var empty = document.createElement("p");
         empty.className = "muted";
-        empty.textContent = "No appointments recorded for this sandbox patient.";
+        empty.textContent = "Appointment records not found. This does not mean no appointments are scheduled.";
         container.appendChild(empty);
         return;
       }
@@ -4169,7 +4167,7 @@
     // Reads: filtered medication arrays and resolved Medication / Practitioner / Organization records.
     // What the user sees: a complete medication picture in plain language.
     function renderMedications(requests, dispenses, statements) {
-      renderListItems("med-requests-list", requests, "No prescribed medications recorded for this view.", function (req) {
+      renderListItems("med-requests-list", requests, "Prescribed medication records not found for this view. This does not mean the patient is not taking any medicines.", function (req) {
         var medResource = resolveResource(req.medicationReference);
         var name = medicationName(req, medResource);
         var status = req.status ? formatStatusLabel(req.status) : "";
@@ -4188,7 +4186,7 @@
         return { title: name, badgeText: status, badgeClass: badgeKind, detail: meta.join(" · ") };
       });
 
-      renderListItems("med-dispenses-list", dispenses, "No pharmacy dispense records returned for this view.", function (disp) {
+      renderListItems("med-dispenses-list", dispenses, "Pharmacy dispense records not found for this view.", function (disp) {
         var medResource = resolveResource(disp.medicationReference);
         var name = medicationName(disp, medResource);
         var meta = [];
@@ -4200,7 +4198,7 @@
         return { title: name, badgeText: disp.status ? formatStatusLabel(disp.status) : "", badgeClass: "badge", detail: meta.join(" · ") };
       });
 
-      renderListItems("med-statements-list", statements, "No patient-reported medications recorded for this view.", function (stmt) {
+      renderListItems("med-statements-list", statements, "Patient-reported medication records not found for this view.", function (stmt) {
         var medResource = resolveResource(stmt.medicationReference);
         var name = medicationName(stmt, medResource);
         var status = stmt.status ? formatStatementStatus(stmt.status) : "";
@@ -4302,7 +4300,7 @@
       if (!reports.length) {
         var empty = document.createElement("p");
         empty.className = "muted";
-        empty.textContent = "No grouped lab reports recorded for this view.";
+        empty.textContent = "Lab reports not found for this view. This does not mean no lab reports exist.";
         container.appendChild(empty);
         return;
       }
@@ -4442,7 +4440,7 @@
           return (codeText(item.code) || "Condition")
             + (status ? " — " + formatStatusLabel(status) : "")
             + (onset ? " (onset " + onset + ")" : "");
-        }, condStatus && !condStatus.ok ? "Condition records unavailable from this server." : undefined);
+        }, condStatus && !condStatus.ok ? "Condition records unavailable from this server. This does not mean the patient has no health conditions." : "Condition records not found. This does not mean the patient has no health conditions.");
 
         fillSummaryList("allergies", appState.allergies, function (item) {
           var parts = [codeText(item.code) || "Allergy"];
@@ -4455,12 +4453,12 @@
           }).filter(Boolean).join("; ");
           if (reaction) parts.push("Reaction: " + reaction);
           return parts.join(" · ");
-        }, allergyStatus && !allergyStatus.ok ? "Allergy records unavailable from this server (do not assume no allergies)." : "0 allergy records returned by this sandbox.");
+        }, "Allergy record not found. This does not mean the patient does not have allergies.");
 
         fillSummaryList("immunizations", appState.immunizations, function (item) {
           var dateStr = formatDisplayDate(item.occurrenceDateTime);
           return (codeText(item.vaccineCode) || "Immunization") + (dateStr ? " (" + dateStr + ")" : "");
-        }, immStatus && !immStatus.ok ? "Immunization records unavailable from this server." : undefined);
+        }, immStatus && !immStatus.ok ? "Immunization records unavailable from this server. This does not mean the patient has not been vaccinated." : "Immunization records not found. This does not mean the patient has not been vaccinated.");
       } else {
         fillSummaryList("problems", [], function () { return ""; }, "Hidden by permission rules");
         fillSummaryList("allergies", [], function () { return ""; }, "Hidden by permission rules");
@@ -4471,7 +4469,7 @@
         var medStatus = appState.searchStatus && appState.searchStatus.medicationRequest;
         fillSummaryList("medications", appState.medicationRequests, function (item) {
           return medicationName(item, resolveResource(item.medicationReference));
-        }, medStatus && !medStatus.ok ? "Medication records unavailable from this server." : undefined);
+        }, medStatus && !medStatus.ok ? "Medication records unavailable from this server. This does not mean the patient is not taking any medicines." : "Medication records not found. This does not mean the patient is not taking any medicines.");
       } else {
         fillSummaryList("medications", [], function () { return ""; }, "Hidden by permission rules");
       }
@@ -4487,7 +4485,7 @@
       if (!docs.length) {
         var empty = document.createElement("li");
         empty.className = "muted";
-        empty.textContent = "No visit summaries or discharge notes recorded for this view.";
+        empty.textContent = "Visit summaries or discharge notes not found for this view.";
         list.appendChild(empty);
         return;
       }
@@ -5367,7 +5365,7 @@
       if (!items || !items.length) {
         var empty = document.createElement("li");
         empty.className = "empty-item";
-        empty.textContent = emptyMsg || "None recorded";
+        empty.textContent = emptyMsg || "Records not found";
         list.appendChild(empty);
         return;
       }
