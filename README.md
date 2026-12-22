@@ -55,7 +55,7 @@ Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub
 
 ---
 
-## 6. Requirement 6 — Kill the Clipboard (IPS, SMART Health Link & QR Code)
+## 6. Requirement 6 — Kill the Clipboard (IPS, SMART Health Link (SHL) & QR Code)
 
 - **What it shares:** Assembles a FHIR R4 `Bundle` (`type: "document"`) with a `Composition` containing either the patient's **Full Health Summary (IPS)** or a **Selected Single Visit** brief (obeying active caregiver `Consent` filters so restricted categories are excluded from shared bundles too).
 - **How it works:** `createHealthLink()` encrypts the JSON Bundle in the browser as a JWE (`jose@4.15.5`, `dir` + `A256GCM`), uploads the encrypted payload to `https://api.vaxx.link/api/shl`, and generates a `shlink:/` URL + scannable QR code (`qrcodejs@1.0.0`) that opens in <https://viewer.tcpdev.org/>.
