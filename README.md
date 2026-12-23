@@ -54,7 +54,7 @@ Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub
 ## 4. Accurate Presentation & Missing / Unavailable Data
 
 - **Defensive formatting:** `formatName()` handles missing `given` arrays and falls back to `text` or `"Not recorded"`. Missing observation values display `"Not recorded"`.
-- **Not Found / Unavailable vs. Clinical Negation:** `appState.searchStatus` tracks `safeSearch()` and observation query outcomes. Whether `AllergyIntolerance` returns `0` records or is unavailable, Tandem displays **"Allergy record not found. This does not mean the patient does not have allergies."** Equivalent non-assuming `"not found"` messages are used across lab results, lab reports, medications, conditions, procedures, immunizations, appointments, caregiver records, and permission rules.
+- **Not Found / Unavailable vs. Clinical Negation:** `appState.searchStatus` tracks `safeSearch()` and observation query outcomes. Whether `AllergyIntolerance` returns `0` records or is unavailable, Tandem displays **"Allergy record not found. This does not mean the patient does not have allergies."** Equivalent non-assuming `"not found"` messages are used across lab results, lab reports, medications, conditions, procedures, immunizations, appointments, and visit notes.
 
 ---
 
@@ -70,5 +70,5 @@ Tandem is a static, zero-build SMART on FHIR R4 web application hosted on GitHub
 
 - **What it shares:** Assembles a FHIR R4 `Bundle` (`type: "document"`) with a `Composition` containing either the patient's **Full Health Summary (IPS)** or a **Selected Single Visit** brief (obeying active caregiver `Consent` filters so restricted categories are excluded from shared bundles too).
 - **How it works:** `createHealthLink()` encrypts the JSON Bundle in the browser as a JWE (`jose@4.15.5`, `dir` + `A256GCM`), uploads the encrypted payload to `https://api.vaxx.link/api/shl`, and generates a `shlink:/` URL + scannable QR code (`qrcodejs@1.0.0`) that opens in <https://viewer.tcpdev.org/>.
-- **Why it helps:** Eliminates manual intake clipboards by letting patients or caregivers share verified medications, allergies, conditions, and lab results in one scan.
+- **Why it helps:** Eliminates manual intake clipboards by letting patients or caregivers share verified medications, allergies, conditions, procedures, and lab results in one scan.
 - **Planned improvements:** Passcode-protected SHLs (`flag: "P"`), configurable SHL expiration, and server-native `$summary` support when connected EHRs implement it.
